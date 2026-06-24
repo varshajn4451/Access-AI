@@ -1,0 +1,115 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id               String                 @id @default(uuid())
+  name             String
+  email            String                 @unique
+  passwordHash     String
+  disabilityType   String                 // JSON string of string[]
+  fcmToken         String?
+  createdAt        DateTime               @default(now())
+  settings         AccessibilitySettings?
+  conversations    Conversation[]
+  bookings         Booking[]
+  memberships      GroupMember[]
+  sentMessages     Message[]
+  notifications    Notification[]
+}
+
+model AccessibilitySettings {
+  id                      String   @id @default(uuid())
+  userId                  String   @unique
+  user                    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  hapticEnabled           Boolean  @default(true)
+  hapticIntensity         String   @default("medium")
+  voiceSpeed              Float    @default(1.0)
+  voicePitch              Float    @default(1.0)
+  highContrast            Boolean  @default(false)
+  largeText               Boolean  @default(false)
+  screenReaderMode        Boolean  @default(false)
+  notificationPreferences String   @default("{}") // Stored as JSON string
+}
+
+model Conversation {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String   @default("New conversation")
+  messages  String   @default("[]") // Stored as JSON string of Message[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Event {
+  id                    String    @id @default(uuid())
+  title                 String
+  description           String?
+  datetime              DateTime
+  location              String?
+  category              String    @default("general")
+  accessibilityFeatures String    // JSON string of string[]
+  createdAt             DateTime  @default(now())
+  bookings              Booking[]
+}
+
+model Booking {
+  id               String   @id @default(uuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  eventId          String
+  event            Event    @relation(fields: [eventId], references: [id])
+  reminderSettings String   @default("{\"minutesBefore\": 30}") // JSON string
+  bookedAt         DateTime @default(now())
+}
+
+model Group {
+  id               String        @id @default(uuid())
+  name             String
+  description      String?
+  createdBy        String
+  vibrationPattern String        @default("[100,50,100]") // JSON string of number[]
+  createdAt        DateTime      @default(now())
+  members          GroupMember[]
+  messages         Message[]
+}
+
+model GroupMember {
+  groupId  String
+  group    Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role     String   @default("member")
+  joinedAt DateTime @default(now())
+  @@id([groupId, userId])
+}
+
+model Message {
+  id          String   @id @default(uuid())
+  groupId     String
+  group       Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  senderId    String
+  sender      User     @relation(fields: [senderId], references: [id])
+  content     String
+  messageType String   @default("text")
+  readBy      String   @default("[]") // JSON string of string[]
+  sentAt      DateTime @default(now())
+}
+
+model Notification {
+  id            String   @id @default(uuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title         String
+  body          String
+  type          String
+  hapticPattern String   // JSON string of number[]
+  read          Boolean  @default(false)
+  createdAt     DateTime @default(now())
+}

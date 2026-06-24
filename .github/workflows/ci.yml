@@ -1,0 +1,67 @@
+name: AccessAI CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_DB: accessai
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+    - name: Checkout repository code
+      uses: actions/checkout@v3
+
+    - name: Setup Node.js v20 LTS
+      uses: actions/setup-node@v3
+      with:
+        node-node-version: 20
+        cache: 'npm'
+
+    - name: Install dependencies
+      run: npm install
+
+    - name: Run Prisma Client generator
+      run: npx prisma generate --schema=apps/api/prisma/schema.prisma
+
+    - name: Type-check and compile workspace
+      run: |
+        npm run build --workspace=packages/shared
+        npm run build --workspace=apps/api
+        npm run build --workspace=apps/web
+
+    - name: Run Jest Unit and Integration Tests
+      env:
+        DATABASE_URL: postgresql://postgres:postgres@localhost:5432/accessai?schema=public
+        REDIS_URL: redis://localhost:6379
+        JWT_SECRET: testing-secret-key-for-github-ci-pipeline
+      run: |
+        npm run test:api
+        npm run test:web

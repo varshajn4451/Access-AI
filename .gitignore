@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+/packages/*/node_modules/
+/apps/*/node_modules/
+
+# Production build outputs
+dist/
+build/
+out/
+.next/
+.cache/
+
+# SQLite Databases & local state
+*.db
+*.db-journal
+*.sqlite
+/apps/api/prisma/dev.db
+/apps/api/prisma/dev.db-journal
+
+# Local Environment variables
+.env
+.env.local
+.env.production
+.env.development
+
+# System logs and test caches
+*.log
+.eslintcache
+.tsbuildinfo
+
+# OS metadata files
+.DS_Store
+Thumbs.db
