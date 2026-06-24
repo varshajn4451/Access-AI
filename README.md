@@ -31,12 +31,12 @@ AccessAI is a production-ready, accessibility-first AI assistant platform design
                  +-------------------+-------------------+
                                      |
              +-----------------------+-----------------------+
-             |                       |                       |
-             v                       v                       v
-     +-------+-------+       +-------+-------+       +-------+-------+
-     | Anthropic API |       | Prisma (PG15) |       |  Redis Cache  |
-     | (Claude LMM)  |       |  (Postgres)   |       |   (TTL 5m)    |
-     +---------------+       +---------------+       +---------------+
+             |                                               |
+             v                                               v
+     +---------------+                               +---------------+
+     | Anthropic API |                               | Prisma SQLite |
+     | (Claude LMM)  |                               |   (dev.db)    |
+     +---------------+                               +---------------+
 ```
 
 ---
@@ -44,8 +44,6 @@ AccessAI is a production-ready, accessibility-first AI assistant platform design
 ## Prerequisites
 
 - **Node.js**: v20.x LTS
-- **PostgreSQL**: v15.x
-- **Redis**: v7.x
 
 ---
 
@@ -60,8 +58,7 @@ npm install
 ### 2. Configure Environment Secrets
 Create a `.env` file inside `apps/api/.env` matching the following configuration parameters:
 ```ini
-DATABASE_URL="postgresql://postgres:postgres@localhost:5432/accessai?schema=public"
-REDIS_URL="redis://localhost:6379"
+DATABASE_URL="file:./dev.db"
 JWT_SECRET="8f9c1df5c4a169b2d6a54f0aefc902c6efd6eb0b4b219e2e6d5a1b3c4d5e6f7a"
 JWT_EXPIRES_IN="7d"
 PORT=3001
