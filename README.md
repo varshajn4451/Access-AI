@@ -34,8 +34,8 @@ AccessAI is a production-ready, accessibility-first AI assistant platform design
              |                                               |
              v                                               v
      +---------------+                               +---------------+
-     | Anthropic API |                               | Prisma SQLite |
-     | (Claude LMM)  |                               |   (dev.db)    |
+     |  Gemini API   |                               | Prisma SQLite |
+     | (Gemini LMM)  |                               |   (dev.db)    |
      +---------------+                               +---------------+
 ```
 
@@ -56,31 +56,21 @@ npm install
 ```
 
 ### 2. Configure Environment Secrets
-Create a `.env` file inside `apps/api/.env` matching the following configuration parameters:
-```ini
-DATABASE_URL="file:./dev.db"
-JWT_SECRET="8f9c1df5c4a169b2d6a54f0aefc902c6efd6eb0b4b219e2e6d5a1b3c4d5e6f7a"
-JWT_EXPIRES_IN="7d"
-PORT=3001
-ANTHROPIC_API_KEY="your-anthropic-key-here"
-```
-
-Configure `apps/web/.env.local`:
-```ini
-VITE_API_URL=http://localhost:3001
-VITE_WS_URL=ws://localhost:3001
-```
+A root-level `.env` file is already created based on `.env.example`.
+For the API and Web apps, the local configurations are preconfigured in:
+- `apps/api/.env` (configured for SQLite and mock AI credentials)
+- `apps/web/.env.local` (configured for frontend API routes)
 
 ### 3. Setup Database Schema and Migrations
-Run the migrations command:
+Run the migrations command from the root directory:
 ```bash
-npx prisma migrate dev --schema=apps/api/prisma/schema.prisma
+npm run db:migrate
 ```
 
 ### 4. Seed Database
-Load sample records for users, events, and chatrooms:
+Load sample records (users, events, and chatrooms) from the root directory:
 ```bash
-npx prisma db seed --schema=apps/api/prisma/schema.prisma
+npm run db:seed
 ```
 
 ### 5. Launch Application Servers

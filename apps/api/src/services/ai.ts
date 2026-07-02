@@ -9,11 +9,17 @@ let redisClient: ReturnType<typeof createClient> | null = null;
 const initRedis = async () => {
   try {
     const redisUrl = process.env.REDIS_URL || 'redis://localhost:6379';
-    redisClient = createClient({ url: redisUrl });
-    redisClient.on('error', (err) => {
+    const client = createClient({
+      url: redisUrl,
+      socket: {
+        reconnectStrategy: false,
+      },
+    });
+    client.on('error', (err) => {
       // Silently catch error and fallback to memory
     });
-    await redisClient.connect();
+    await client.connect();
+    redisClient = client;
     console.log('Redis connected successfully for AI caching.');
   } catch (e) {
     console.warn('Redis connection failed. Falling back to In-Memory cache.');
@@ -59,60 +65,78 @@ const setCached = async (key: string, value: string, ttlSeconds = 300) => {
 };
 
 export class AIService {
-  private static async callClaude(
+  private static async callGemini(
     systemPrompt: string,
     history: { role: 'user' | 'assistant'; content: string }[],
     retries = 3,
     delay = 1000
   ): Promise<string> {
-    const apiKey = process.env.ANTHROPIC_API_KEY || 'mock-api-key';
-    const anthropicUrl = 'https://api.anthropic.com/v1/messages';
+    const apiKey = process.env.GEMINI_API_KEY || 'mock-api-key';
+    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
 
-    // Format history for Claude Message API
-    const messages = history.map(msg => ({
-      role: msg.role,
-      content: msg.content
+    console.log(`[AIService.callGemini] API key is present: ${!!apiKey}, URL: https://generativelanguage.googleapis.com/...`);
+    
+    // Format history for Gemini generateContent API
+    const contents = history.map(msg => ({
+      role: msg.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: msg.content }]
     }));
 
+    console.log(`[AIService.callGemini] Sending request to Gemini API... systemPrompt length: ${systemPrompt.length}, history messages: ${contents.length}`);
     try {
       const response = await axios.post(
-        anthropicUrl,
+        geminiUrl,
         {
-          model: 'claude-3-5-sonnet-20241022',
-          max_tokens: 1024,
-          system: systemPrompt,
-          messages: messages,
+          contents: contents,
+          systemInstruction: {
+            parts: [{ text: systemPrompt }]
+          },
+          generationConfig: {
+            maxOutputTokens: 1024,
+          }
         },
         {
           headers: {
-            'x-api-key': apiKey,
-            'anthropic-version': '2023-06-01',
             'content-type': 'application/json',
           },
         }
       );
       
-      if (response.data && response.data.content && response.data.content[0]) {
-        return response.data.content[0].text;
+      if (response.data && response.data.candidates && response.data.candidates[0]?.content?.parts?.[0]) {
+        return response.data.candidates[0].content.parts[0].text;
       }
-      throw new Error('Invalid response structure from Anthropic API');
+      throw new Error('Invalid response structure from Gemini API');
     } catch (error: any) {
       const isRateLimitOrServer = 
         error.response?.status === 429 || 
         error.response?.status >= 500;
 
       if (retries > 0 && isRateLimitOrServer) {
-        console.warn(`Claude API rate-limited or failed. Retrying in ${delay}ms...`);
+        console.warn(`Gemini API rate-limited or failed. Retrying in ${delay}ms...`);
         await new Promise((resolve) => setTimeout(resolve, delay));
-        return this.callClaude(systemPrompt, history, retries - 1, delay * 2);
+        return this.callGemini(systemPrompt, history, retries - 1, delay * 2);
       }
 
       // If mock key, return dummy response for sandbox/testing
-      if (apiKey === 'mock-api-key-for-testing' || apiKey === 'mock-api-key' || apiKey.startsWith('your-anthropic')) {
-        return `Hello! This is an adaptive AI response from AccessAI tailored to your needs. Visuals are described if you are blind, audio has alternatives if you are deaf, and critical actions will be confirmed if you have motor impairment. (Mock Mode)`;
+      if (apiKey === 'mock-api-key-for-testing' || apiKey === 'mock-api-key' || apiKey.startsWith('your-gemini')) {
+        const lastUserMsg = history.filter(m => m.role === 'user').pop()?.content || '';
+        let reply = `[Mock Mode] Simulated AI response to: "${lastUserMsg}".`;
+        
+        if (systemPrompt.includes('blind')) {
+          reply += `\n\n[Visual Description for Screen Reader]: The user interface shows a dark theme with high contrast. At the top, there is a navigation bar. The sidebar lists active conversations. The main screen contains a scrollable chat area with large readable text, and a microphone button is highlighted in yellow at the bottom-right corner.`;
+        }
+        if (systemPrompt.includes('deaf')) {
+          reply += `\n\n[Audio Transcript]: (A gentle confirmation bell chime rings to confirm message receipt).`;
+        }
+        if (systemPrompt.includes('motor')) {
+          reply += `\n\n[Action Confirmation]: Please say "Yes" or press Enter to confirm sending this request.`;
+        }
+        
+        reply += `\n\n(Note: To receive real Gemini AI answers, please configure a valid GEMINI_API_KEY inside your apps/api/.env file).`;
+        return reply;
       }
 
-      throw new Error(error.response?.data?.error?.message || error.message || 'Claude API Error');
+      throw new Error(error.response?.data?.error?.message || error.message || 'Gemini API Error');
     }
   }
 
@@ -121,15 +145,17 @@ export class AIService {
     userMessage: string,
     disabilityType: string[]
   ): Promise<string> {
+    console.log(`[AIService.sendMessage] Started for conversationId: ${conversationId}, message: "${userMessage}", disabilityType:`, disabilityType);
     const cacheKey = `ai:${conversationId}:${Buffer.from(userMessage).toString('base64').substring(0, 32)}`;
     
     // Check Cache
     const cachedResponse = await getCached(cacheKey);
     if (cachedResponse) {
-      console.log('AI response loaded from cache.');
+      console.log('[AIService.sendMessage] AI response loaded from cache.');
       return cachedResponse;
     }
 
+    console.log(`[AIService.sendMessage] Cache miss. Loading conversation from DB...`);
     // Load Conversation History
     const conversation = await prisma.conversation.findUnique({
       where: { id: conversationId },
@@ -161,8 +187,8 @@ export class AIService {
     // Add current user message
     history.push({ role: 'user', content: userMessage });
 
-    // Call Claude
-    const aiResponse = await this.callClaude(systemPrompt, history);
+    // Call Gemini
+    const aiResponse = await this.callGemini(systemPrompt, history);
 
     // Save to Database (Stringified JSON array for SQLite)
     const updatedMessages = [

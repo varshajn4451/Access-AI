@@ -23,7 +23,7 @@ jest.mock('@prisma/client', () => {
 describe('AIService Unit Tests', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    process.env.ANTHROPIC_API_KEY = 'mock-key';
+    process.env.GEMINI_API_KEY = 'mock-key';
   });
 
   it('should successfully send a message and save user and assistant response to Database', async () => {
@@ -43,7 +43,13 @@ describe('AIService Unit Tests', () => {
 
     mockedAxios.post.mockResolvedValue({
       data: {
-        content: [{ text: 'Hello! I am AccessAI.' }],
+        candidates: [
+          {
+            content: {
+              parts: [{ text: 'Hello! I am AccessAI.' }],
+            },
+          },
+        ],
       },
     });
 
@@ -60,17 +66,24 @@ describe('AIService Unit Tests', () => {
 
     mockedAxios.post.mockResolvedValue({
       data: {
-        content: [{ text: 'Visual elements detailed.' }],
+        candidates: [
+          {
+            content: {
+              parts: [{ text: 'Visual elements detailed.' }],
+            },
+          },
+        ],
       },
     });
 
     await AIService.sendMessage('test-conv-id', 'describe image', ['blind']);
 
-    // Check system prompt passed to Claude message post includes 'blind'
+    // Check system prompt passed to Gemini generateContent includes 'blind'
     const lastCallArgs = mockedAxios.post.mock.calls[0];
-    expect(lastCallArgs[0]).toContain('messages');
+    expect(lastCallArgs[0]).toContain('generateContent');
     const requestBody = lastCallArgs[1] as any;
-    expect(requestBody.system).toContain('If blind: describe all visual');
-    expect(requestBody.system).toContain('[blind]');
+    const systemInstruction = requestBody.systemInstruction.parts[0].text;
+    expect(systemInstruction).toContain('The user is blind.');
+    expect(systemInstruction).toContain('Describe all visual content fully.');
   });
 });

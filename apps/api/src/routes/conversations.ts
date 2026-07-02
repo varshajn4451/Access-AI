@@ -89,6 +89,7 @@ router.get('/:id', requireAuth, async (req: any, res: Response, next: NextFuncti
  * Send a message to AccessAI and get an adapted response back.
  */
 router.post('/:id/messages', requireAuth, async (req: any, res: Response, next: NextFunction) => {
+  console.log(`[API] POST /api/conversations/${req.params.id}/messages called with:`, req.body);
   try {
     const { id } = req.params;
     const { content } = req.body;
@@ -110,6 +111,7 @@ router.post('/:id/messages', requireAuth, async (req: any, res: Response, next: 
     });
 
     if (!conversation) {
+      console.log(`[API] Conversation ${id} not found or access denied for user ${req.user.id}`);
       return res.status(404).json({
         error: 'Conversation not found or access denied',
         code: 'NOT_FOUND',
@@ -117,8 +119,10 @@ router.post('/:id/messages', requireAuth, async (req: any, res: Response, next: 
       });
     }
 
+    console.log(`[API] Found conversation, calling AIService.sendMessage...`);
     // Process messaging through adapted AI Service
     const aiResponse = await AIService.sendMessage(id, content, req.user.disabilityType);
+    console.log(`[API] AIService.sendMessage returned successfully`);
 
     // Retrieve the updated conversation messages
     const updatedConversation = await prisma.conversation.findUnique({

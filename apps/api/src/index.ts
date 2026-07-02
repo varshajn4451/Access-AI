@@ -38,7 +38,16 @@ app.use(globalRateLimiter);
 // 2. Body Parser
 app.use(express.json());
 
-// 3. Health Check
+// 3. Root Endpoint
+app.get('/', (req, res) => {
+  res.status(200).json({
+    message: 'AccessAI API Server is running!',
+    health: `http://localhost:${PORT}/health`,
+    status: 'active'
+  });
+});
+
+// Health Check
 app.get('/health', (req, res) => {
   res.status(200).json({ status: 'ok', uptime: process.uptime() });
 });
