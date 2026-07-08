@@ -4,6 +4,7 @@ import * as jwt from 'jsonwebtoken';
 import { PrismaClient } from '@prisma/client';
 import { requireAuth } from '../middleware/auth';
 import { authRateLimiter } from '../middleware/rateLimiter';
+import { sendOTPviaSMS } from '../services/sms';
 
 const router = Router();
 const prisma = new PrismaClient();
@@ -12,6 +13,54 @@ const JWT_SECRET = process.env.JWT_SECRET || 'your-256-bit-secret';
 // Helper to sign JWT
 const signToken = (userId: string): string => {
   return jwt.sign({ userId }, JWT_SECRET, { expiresIn: '7d' });
+};
+
+
+// ── In-memory OTP storage (replaces Redis for dev/SQLite setup) ──
+interface OTPEntry {
+  otp: string;
+  expiresAt: number;
+}
+
+interface RateLimitEntry {
+  count: number;
+  windowStart: number;
+}
+
+const otpStore = new Map<string, OTPEntry>();
+const sendRateLimit = new Map<string, RateLimitEntry>(); // max 3 per phone per 10 min
+const verifyRateLimit = new Map<string, RateLimitEntry>(); // max 5 per phone per 10 min
+
+// Cleanup expired entries every 60 seconds
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, entry] of otpStore) {
+    if (entry.expiresAt < now) otpStore.delete(key);
+  }
+  for (const [key, entry] of sendRateLimit) {
+    if (now - entry.windowStart > 10 * 60 * 1000) sendRateLimit.delete(key);
+  }
+  for (const [key, entry] of verifyRateLimit) {
+    if (now - entry.windowStart > 10 * 60 * 1000) verifyRateLimit.delete(key);
+  }
+}, 60_000);
+
+// Check rate limit — returns true if allowed, false if blocked
+const checkRateLimit = (
+  store: Map<string, RateLimitEntry>,
+  key: string,
+  maxCount: number,
+  windowMs: number = 10 * 60 * 1000
+): boolean => {
+  const now = Date.now();
+  const entry = store.get(key);
+  if (!entry || now - entry.windowStart > windowMs) {
+    store.set(key, { count: 1, windowStart: now });
+    return true;
+  }
+  if (entry.count >= maxCount) return false;
+  entry.count++;
+  return true;
 };
 
 // Helper to parse SQLite serialized User fields
@@ -36,6 +85,226 @@ const parseUserFields = (user: any) => {
   }
   return parsed;
 };
+
+/**
+ * POST /api/auth/check-user
+ * Check if a user with the given phone number exists
+ */
+router.post('/check-user', async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { phoneNumber } = req.body;
+
+    if (!phoneNumber || typeof phoneNumber !== 'string') {
+      return res.status(400).json({
+        error: 'Phone number is required',
+        code: 'BAD_REQUEST',
+        status: 400
+      });
+    }
+
+    const user = await prisma.user.findFirst({
+      where: { phoneNumber }
+    });
+
+    if (user) {
+      return res.status(200).json({
+        isExistingUser: true,
+        message: 'Welcome back'
+      });
+    }
+
+    return res.status(200).json({
+      isExistingUser: false,
+      message: 'Name field required'
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+/**
+ * POST /api/auth/send-otp
+ * Generate and store a 6-digit OTP for the given phone number
+ */
+router.post('/send-otp', async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { phoneNumber } = req.body;
+
+    if (!phoneNumber || typeof phoneNumber !== 'string' || phoneNumber.trim().length < 10) {
+      return res.status(400).json({
+        error: 'Valid phone number is required',
+        code: 'INVALID_PHONE',
+        status: 400
+      });
+    }
+
+    const phone = phoneNumber.trim();
+
+    // Rate limit: max 3 OTP requests per phone per 10 minutes
+    if (!checkRateLimit(sendRateLimit, phone, 3)) {
+      return res.status(429).json({
+        error: 'Too many OTP requests. Please wait 10 minutes.',
+        code: 'RATE_LIMITED',
+        status: 429
+      });
+    }
+
+    // Generate 6-digit OTP
+    const otp = String(Math.floor(100000 + Math.random() * 900000));
+
+    // Store with 5-minute TTL
+    otpStore.set(`otp:${phone}`, {
+      otp,
+      expiresAt: Date.now() + 300_000
+    });
+
+    // Send SMS to the user's actual phone (or print to console in dev mode)
+    await sendOTPviaSMS(phone, otp);
+
+    // CRITICAL: Never return the OTP in the API response.
+    // The response must NEVER contain the otp value.
+    const isDevConsole = process.env.DEV_CONSOLE_OTP === 'true';
+    return res.status(200).json({
+      success: true,
+      message: isDevConsole
+        ? 'OTP printed in server console (dev mode)'
+        : `OTP sent to ${phone.slice(0, 4)}****${phone.slice(-3)}`,
+      expiresIn: 300
+      // NO otp field here — ever
+    });
+  } catch (error: any) {
+    console.error('Send OTP error:', error);
+    return res.status(500).json({
+      error: 'Failed to send OTP. Please try again.',
+      code: 'SMS_FAILED',
+      status: 500
+    });
+  }
+});
+
+/**
+ * POST /api/auth/verify-otp
+ * Validate OTP, find or create user, return JWT
+ */
+router.post('/verify-otp', async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { phoneNumber, otp, name } = req.body;
+
+    if (!phoneNumber || !otp) {
+      return res.status(400).json({
+        error: 'Phone number and OTP are required',
+        code: 'MISSING_FIELDS',
+        status: 400
+      });
+    }
+
+    const phone = phoneNumber.trim();
+    const enteredOTP = otp.toString().trim();
+
+    // Rate limit: max 5 verify attempts per phone per 10 minutes
+    const rateLimitEntry = verifyRateLimit.get(phone);
+    const currentFailCount = rateLimitEntry ? rateLimitEntry.count : 0;
+
+    if (!checkRateLimit(verifyRateLimit, phone, 5)) {
+      return res.status(429).json({
+        error: 'Too many failed attempts. Please wait 10 minutes.',
+        code: 'TOO_MANY_FAILURES',
+        status: 429,
+        attemptsLeft: 0
+      });
+    }
+
+    // Retrieve stored OTP
+    const storedEntry = otpStore.get(`otp:${phone}`);
+
+    if (!storedEntry || storedEntry.expiresAt < Date.now()) {
+      otpStore.delete(`otp:${phone}`);
+      return res.status(400).json({
+        error: 'OTP has expired. Please request a new one.',
+        code: 'OTP_EXPIRED',
+        status: 400
+      });
+    }
+
+    // Compare what USER entered vs what WAS SENT to their phone
+    if (storedEntry.otp !== enteredOTP) {
+      // The rate limiter already incremented the count above
+      const updatedEntry = verifyRateLimit.get(phone);
+      const fails = updatedEntry ? updatedEntry.count : 1;
+      const remaining = Math.max(0, 5 - fails);
+
+      return res.status(400).json({
+        error: `Incorrect OTP. ${remaining} attempts remaining.`,
+        code: 'OTP_INVALID',
+        status: 400,
+        attemptsLeft: remaining
+      });
+    }
+
+    // OTP is correct — delete it immediately (one-time use)
+    otpStore.delete(`otp:${phone}`);
+    // Reset failure counter on success
+    verifyRateLimit.delete(phone);
+
+    // Find or create user by phoneNumber
+    let user = await prisma.user.findFirst({
+      where: { phoneNumber: phone },
+      include: { settings: true }
+    });
+
+    if (!user) {
+      // New user — name is required
+      if (!name || typeof name !== 'string' || name.trim() === '') {
+        return res.status(400).json({
+          error: 'Please enter your name to complete registration.',
+          code: 'NAME_REQUIRED',
+          status: 400
+        });
+      }
+
+      // Create user with phone number (no password needed for OTP auth)
+      user = await prisma.user.create({
+        data: {
+          name: name.trim(),
+          email: `${phone.replace(/\+/g, '')}@phone.accessai.local`,
+          phoneNumber: phone,
+          passwordHash: '', // No password for OTP-only users
+          disabilityType: JSON.stringify([]),
+          settings: {
+            create: {
+              hapticEnabled: true,
+              hapticIntensity: 'medium',
+              voiceSpeed: 1.0,
+              voicePitch: 1.0,
+              highContrast: false,
+              largeText: false,
+              screenReaderMode: false,
+              notificationPreferences: JSON.stringify({})
+            }
+          }
+        },
+        include: { settings: true }
+      });
+    }
+
+    const token = signToken(user.id);
+    const parsedUser = parseUserFields(user);
+    const { passwordHash: _, ...safeUser } = parsedUser;
+
+    return res.status(200).json({
+      success: true,
+      user: safeUser,
+      token
+    });
+  } catch (error: any) {
+    console.error('Verify OTP error:', error);
+    return res.status(500).json({
+      error: 'Verification failed. Please try again.',
+      code: 'VERIFY_FAILED',
+      status: 500
+    });
+  }
+});
 
 /**
  * POST /api/auth/register

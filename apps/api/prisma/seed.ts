@@ -24,6 +24,7 @@ async function main() {
     data: {
       name: 'Arun Kumar',
       email: 'arun@demo.com',
+      phoneNumber: '+911111111111',
       passwordHash,
       disabilityType: JSON.stringify(['deaf']),
       settings: {
@@ -46,6 +47,7 @@ async function main() {
     data: {
       name: 'Meera Sharma',
       email: 'meera@demo.com',
+      phoneNumber: '+912222222222',
       passwordHash,
       disabilityType: JSON.stringify(['motor']),
       settings: {
@@ -68,6 +70,7 @@ async function main() {
     data: {
       name: 'Rajan Iyer',
       email: 'rajan@demo.com',
+      phoneNumber: '+913333333333',
       passwordHash,
       disabilityType: JSON.stringify(['blind']),
       settings: {

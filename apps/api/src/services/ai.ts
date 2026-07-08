@@ -107,6 +107,8 @@ export class AIService {
       }
       throw new Error('Invalid response structure from Gemini API');
     } catch (error: any) {
+      console.error('[AIService.callGemini] Error encountered:', error.response?.data?.error || error.message);
+
       const isRateLimitOrServer = 
         error.response?.status === 429 || 
         error.response?.status >= 500;
@@ -117,26 +119,22 @@ export class AIService {
         return this.callGemini(systemPrompt, history, retries - 1, delay * 2);
       }
 
-      // If mock key, return dummy response for sandbox/testing
-      if (apiKey === 'mock-api-key-for-testing' || apiKey === 'mock-api-key' || apiKey.startsWith('your-gemini')) {
-        const lastUserMsg = history.filter(m => m.role === 'user').pop()?.content || '';
-        let reply = `[Mock Mode] Simulated AI response to: "${lastUserMsg}".`;
-        
-        if (systemPrompt.includes('blind')) {
-          reply += `\n\n[Visual Description for Screen Reader]: The user interface shows a dark theme with high contrast. At the top, there is a navigation bar. The sidebar lists active conversations. The main screen contains a scrollable chat area with large readable text, and a microphone button is highlighted in yellow at the bottom-right corner.`;
-        }
-        if (systemPrompt.includes('deaf')) {
-          reply += `\n\n[Audio Transcript]: (A gentle confirmation bell chime rings to confirm message receipt).`;
-        }
-        if (systemPrompt.includes('motor')) {
-          reply += `\n\n[Action Confirmation]: Please say "Yes" or press Enter to confirm sending this request.`;
-        }
-        
-        reply += `\n\n(Note: To receive real Gemini AI answers, please configure a valid GEMINI_API_KEY inside your apps/api/.env file).`;
-        return reply;
+      // Fallback: Return a simulated response instead of throwing to prevent front-end crash
+      const lastUserMsg = history.filter(m => m.role === 'user').pop()?.content || '';
+      let reply = `[Fallback Mode] Hello! I received your message: "${lastUserMsg}".`;
+      
+      if (systemPrompt.includes('blind')) {
+        reply += `\n\n[Visual Description]: High contrast theme. Navigation bar at the top, active conversation list on the left, main chat area with large readable text in the center.`;
       }
-
-      throw new Error(error.response?.data?.error?.message || error.message || 'Gemini API Error');
+      if (systemPrompt.includes('deaf')) {
+        reply += `\n\n[Sound Description]: (A confirmation tone confirms your message was received successfully).`;
+      }
+      if (systemPrompt.includes('motor')) {
+        reply += `\n\n[Action Alert]: Say "Yes" or press Enter to confirm sending.`;
+      }
+      
+      reply += `\n\n(Note: The live Gemini API call failed or the API key was invalid. Falling back to offline simulation to keep the chat active).`;
+      return reply;
     }
   }
 
