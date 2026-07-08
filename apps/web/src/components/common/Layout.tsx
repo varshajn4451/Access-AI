@@ -4,7 +4,14 @@ import { useAuthStore } from '../../stores/authStore';
 import { useAccessibility } from '../../hooks/useAccessibility';
 import { AccessibilityPanel } from '../accessibility/AccessibilityPanel';
 import { SkipLink } from '../accessibility/SkipLink';
-import { Accessibility, LogOut, MessageSquare, Calendar, Users, Settings as SettingsIcon } from 'lucide-react';
+import {
+  Accessibility,
+  LogOut,
+  MessageSquare,
+  Calendar,
+  Users,
+  Settings as SettingsIcon,
+} from 'lucide-react';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -34,7 +41,12 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Don't intercept shortcuts when user is typing in inputs/textareas
       const activeEl = document.activeElement;
-      if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.hasAttribute('contenteditable'))) {
+      if (
+        activeEl &&
+        (activeEl.tagName === 'INPUT' ||
+          activeEl.tagName === 'TEXTAREA' ||
+          activeEl.hasAttribute('contenteditable'))
+      ) {
         return;
       }
 
@@ -101,16 +113,21 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       <header className="bg-bg-secondary border-b border-neutral-850 px-6 py-4 flex items-center justify-between">
         <Link
           to="/"
-          className="text-2xl font-bold tracking-wider text-accent-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-primary"
+          className="flex items-center gap-3 text-2xl font-bold tracking-wider text-accent-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-primary"
           aria-label="AccessAI logo, go to home"
           onClick={() => engine.haptic.trigger('buttonPress')}
         >
+          <img src="/logo-square.svg" alt="" className="w-8 h-8 rounded-md" aria-hidden="true" />
           AccessAI
         </Link>
 
         {user && (
           <>
-            <nav role="navigation" aria-label="Main navigation" className="hidden md:flex items-center gap-6">
+            <nav
+              role="navigation"
+              aria-label="Main navigation"
+              className="hidden md:flex items-center gap-6"
+            >
               <NavLink
                 to="/chat"
                 className={({ isActive }) =>
@@ -208,13 +225,20 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       </header>
 
       {/* Main Content Area */}
-      <main id="main-content" role="main" className="flex-1 flex flex-col p-6 max-w-7xl w-full mx-auto outline-none">
+      <main
+        id="main-content"
+        role="main"
+        className="flex-1 flex flex-col p-6 max-w-7xl w-full mx-auto outline-none"
+      >
         {children}
       </main>
 
       {/* Footer */}
       <footer className="bg-bg-primary border-t border-neutral-900 py-6 text-center text-xs text-text-secondary">
-        <p>&copy; {new Date().getFullYear()} AccessAI. Built accessibility-first for empowering every ability.</p>
+        <p>
+          &copy; {new Date().getFullYear()} AccessAI. Built accessibility-first for empowering every
+          ability.
+        </p>
       </footer>
 
       {/* Side Settings Drawer */}

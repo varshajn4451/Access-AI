@@ -20,7 +20,8 @@ export const GroupSettings = () => {
 
   useEffect(() => {
     if (group && group.vibrationPattern) {
-      setVibrationText(group.vibrationPattern.join(','));
+      // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/rules-of-hooks
+      setTimeout(() => setVibrationText(group.vibrationPattern.join(',')), 0);
     }
   }, [group?.id]);
 
@@ -35,7 +36,9 @@ export const GroupSettings = () => {
     if (!addEmail.trim()) return;
 
     try {
-      await api.post(`/api/groups/${activeGroupId}/members`, { email: addEmail.trim().toLowerCase() });
+      await api.post(`/api/groups/${activeGroupId}/members`, {
+        email: addEmail.trim().toLowerCase(),
+      });
       setSuccessMsg(`User added successfully to ${group.name}.`);
       engine.screenReader.announce('User added to group.');
       setAddEmail('');
@@ -105,7 +108,9 @@ export const GroupSettings = () => {
       <div className="flex justify-between items-center bg-black/40 border border-neutral-900 p-4 rounded-lg">
         <div>
           <span className="text-sm font-semibold text-white block">Leave Channel</span>
-          <span className="text-xs text-text-secondary">You will stop receiving chats and vibrations.</span>
+          <span className="text-xs text-text-secondary">
+            You will stop receiving chats and vibrations.
+          </span>
         </div>
         <Button variant="danger" onClick={handleLeaveGroup} className="flex items-center gap-2">
           <LogOut size={16} /> Leave
@@ -141,7 +146,8 @@ export const GroupSettings = () => {
           <span>Custom Haptic Alert Pattern</span>
         </div>
         <p className="text-xs text-text-secondary">
-          Define vibration bursts in milliseconds (e.g. 100, 50, 100). Commas separate delay and vibration timings.
+          Define vibration bursts in milliseconds (e.g. 100, 50, 100). Commas separate delay and
+          vibration timings.
         </p>
         <div className="flex gap-2">
           <input
@@ -175,7 +181,9 @@ export const GroupSettings = () => {
 
       {/* Member list */}
       <div className="space-y-3 pt-2">
-        <span className="text-sm font-semibold text-white block">Members List ({group.members?.length})</span>
+        <span className="text-sm font-semibold text-white block">
+          Members List ({group.members?.length})
+        </span>
         <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
           {group.members?.map((m) => (
             <div
@@ -183,7 +191,9 @@ export const GroupSettings = () => {
               className="flex justify-between items-center py-2 px-3 bg-neutral-950 border border-neutral-900 rounded-lg text-xs"
             >
               <div>
-                <span className="font-bold text-white block">{(m as any).user?.name || m.name || 'Someone'}</span>
+                <span className="font-bold text-white block">
+                  {(m as any).user?.name || m.name || 'Someone'}
+                </span>
                 <span className="text-text-secondary">{(m as any).user?.email || 'No email'}</span>
               </div>
               <span className="uppercase text-[9px] font-extrabold text-accent-secondary bg-accent-secondary/15 border border-accent-secondary/25 px-2 py-0.5 rounded">

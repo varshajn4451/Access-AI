@@ -27,6 +27,14 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    if (error.response?.status === 401) {
+      // Clear token and force logout on 401 Unauthorized
+      localStorage.removeItem('accessai_token');
+      if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+        window.location.href = '/login';
+      }
+    }
+
     const errorResponse = error.response?.data || {
       error: 'Network connection failed. Please verify your connection.',
       code: 'NETWORK_ERROR',

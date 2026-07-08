@@ -24,7 +24,10 @@ export const Login: React.FC = () => {
       navigate('/');
     } catch (err: any) {
       engine.haptic.trigger(engine.haptic.patterns.error);
-      engine.screenReader.announce(err.error || 'Login failed. Please check credentials.', 'assertive');
+      engine.screenReader.announce(
+        err.error || 'Login failed. Please check credentials.',
+        'assertive'
+      );
     }
   };
 
@@ -66,7 +69,7 @@ export const Login: React.FC = () => {
         </form>
 
         <div className="text-center text-sm text-text-secondary border-t border-neutral-900 pt-4">
-          Don't have an account?{' '}
+          Don&apos;t have an account?{' '}
           <Link
             to="/register"
             className="text-accent-secondary font-bold hover:underline"
@@ -78,7 +81,9 @@ export const Login: React.FC = () => {
 
         {/* Demo Credentials Quick Inject Panel */}
         <div className="bg-black/60 p-4 rounded-lg border border-neutral-900 space-y-2">
-          <span className="text-xs font-bold text-accent-primary block">Quick Login Demo Accounts:</span>
+          <span className="text-xs font-bold text-accent-primary block">
+            Quick Login Demo Accounts:
+          </span>
           <div className="grid grid-cols-3 gap-1">
             {[
               { mode: 'deaf', email: 'arun@demo.com' },

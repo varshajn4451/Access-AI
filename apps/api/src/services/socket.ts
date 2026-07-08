@@ -66,64 +66,81 @@ export class SocketService {
       });
 
       // Event: Mark Messages as Read
-      socket.on('read-messages', ({ groupId, messageIds }: { groupId: string; messageIds: string[] }) => {
-        socket.to(groupId).emit('messages-read', { groupId, userId, messageIds });
-      });
+      socket.on(
+        'read-messages',
+        ({ groupId, messageIds }: { groupId: string; messageIds: string[] }) => {
+          socket.to(groupId).emit('messages-read', { groupId, userId, messageIds });
+        }
+      );
 
       // Event: Send Message (Realtime Relay & Database Persistence)
-      socket.on('send-message', async ({ groupId, content }: { groupId: string; content: string }) => {
-        try {
-          // 1. Save new message to database
-          const message = await prisma.message.create({
-            data: {
-              groupId,
-              senderId: userId,
-              content,
-              messageType: 'text',
-            },
-            include: {
-              sender: {
-                select: { id: true, name: true, email: true, disabilityType: true },
+      socket.on(
+        'send-message',
+        async ({ groupId, content }: { groupId: string; content: string }) => {
+          try {
+            // 1. Save new message to database
+            const message = await prisma.message.create({
+              data: {
+                groupId,
+                senderId: userId,
+                content,
+                messageType: 'text',
               },
-            },
-          });
+              include: {
+                sender: {
+                  select: { id: true, name: true, email: true, disabilityType: true },
+                },
+              },
+            });
 
-          // 2. Broadcast message to all sockets in the group room
-          this.io?.to(groupId).emit('new-message', message);
+            // 2. Broadcast message to all sockets in the group room
+            this.io?.to(groupId).emit('new-message', message);
 
-          // 3. Trigger vibrations and push notifications for offline group members
-          const group = await prisma.group.findUnique({
-            where: { id: groupId },
-            include: { members: true },
-          });
+            // 3. Trigger vibrations and push notifications for offline group members
+            const group = await prisma.group.findUnique({
+              where: { id: groupId },
+              include: { members: true },
+            });
 
-          if (group) {
-            const hapticPattern = group.vibrationPattern || [100, 50, 100];
-            const senderName = message.sender.name;
+            if (group) {
+              let hapticPattern: number[] = [100, 50, 100];
+              if (group.vibrationPattern) {
+                try {
+                  hapticPattern =
+                    typeof group.vibrationPattern === 'string'
+                      ? JSON.parse(group.vibrationPattern)
+                      : group.vibrationPattern;
+                } catch (e) {
+                  console.error('[SOCKET ERROR] Failed to parse haptic pattern:', e);
+                }
+              }
+              const senderName = message.sender.name;
 
-            for (const member of group.members) {
-              if (member.userId !== userId) {
-                const isOnline = onlineUsers.has(member.userId) && onlineUsers.get(member.userId)!.size > 0;
-                
-                if (!isOnline) {
-                  // Lazy load NotificationService to resolve circular dependencies
-                  const { NotificationService } = require('./notifications');
-                  
-                  await NotificationService.sendPushNotification(member.userId, {
-                    title: `New message in ${group.name}`,
-                    body: `${senderName}: ${content.substring(0, 50)}${content.length > 50 ? '...' : ''}`,
-                    type: 'groupMessage',
-                    hapticPattern,
-                    groupId: group.id,
-                  });
+              for (const member of group.members) {
+                if (member.userId !== userId) {
+                  const isOnline =
+                    onlineUsers.has(member.userId) && onlineUsers.get(member.userId)!.size > 0;
+
+                  if (!isOnline) {
+                    // Lazy load NotificationService to resolve circular dependencies
+                    const { NotificationService } = await import('./notifications');
+
+                    await NotificationService.sendPushNotification(member.userId, {
+                      title: `New message in ${group.name}`,
+                      body: `${senderName}: ${content.substring(0, 50)}${content.length > 50 ? '...' : ''}`,
+                      type: 'groupMessage',
+                      hapticPattern,
+                      groupId: group.id,
+                    });
+                  }
                 }
               }
             }
+          } catch (error) {
+            console.error('[SOCKET ERROR] Failed to send group message:', error);
           }
-        } catch (error) {
-          console.error('[SOCKET ERROR] Failed to send group message:', error);
         }
-      });
+      );
 
       socket.on('disconnect', () => {
         console.log(`[SOCKET] User disconnected: ${userId} (${socket.id})`);
@@ -147,5 +164,14 @@ export class SocketService {
       throw new Error('Socket.io server is not initialized.');
     }
     return this.io;
+  }
+
+  public static close(): void {
+    if (this.io) {
+      console.log('[SOCKET] Forcefully disconnecting all clients for shutdown...');
+      this.io.disconnectSockets(true);
+      this.io.close();
+      this.io = null;
+    }
   }
 }

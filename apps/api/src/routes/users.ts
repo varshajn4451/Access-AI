@@ -19,7 +19,9 @@ const parseUserFields = (user: any) => {
   if (parsed.settings) {
     if (typeof parsed.settings.notificationPreferences === 'string') {
       try {
-        parsed.settings.notificationPreferences = JSON.parse(parsed.settings.notificationPreferences);
+        parsed.settings.notificationPreferences = JSON.parse(
+          parsed.settings.notificationPreferences
+        );
       } catch {
         parsed.settings.notificationPreferences = {};
       }
@@ -90,19 +92,29 @@ router.patch('/:id', requireAuth, async (req: any, res: Response, next: NextFunc
     const updates: Record<string, any> = {};
     if (name !== undefined) {
       if (typeof name !== 'string' || name.trim() === '') {
-        return res.status(400).json({ error: 'Name must be a valid string', code: 'BAD_REQUEST', status: 400 });
+        return res
+          .status(400)
+          .json({ error: 'Name must be a valid string', code: 'BAD_REQUEST', status: 400 });
       }
       updates.name = name;
     }
     if (email !== undefined) {
       if (typeof email !== 'string' || !email.includes('@')) {
-        return res.status(400).json({ error: 'Valid email is required', code: 'BAD_REQUEST', status: 400 });
+        return res
+          .status(400)
+          .json({ error: 'Valid email is required', code: 'BAD_REQUEST', status: 400 });
       }
       updates.email = email.toLowerCase();
     }
     if (disabilityType !== undefined) {
       if (!Array.isArray(disabilityType)) {
-        return res.status(400).json({ error: 'disabilityType must be an array of strings', code: 'BAD_REQUEST', status: 400 });
+        return res
+          .status(400)
+          .json({
+            error: 'disabilityType must be an array of strings',
+            code: 'BAD_REQUEST',
+            status: 400,
+          });
       }
       updates.disabilityType = JSON.stringify(disabilityType);
     }
@@ -149,93 +161,106 @@ router.patch('/:id', requireAuth, async (req: any, res: Response, next: NextFunc
  * GET /api/users/:id/accessibility
  * Retrieve user's accessibility profile.
  */
-router.get('/:id/accessibility', requireAuth, async (req: any, res: Response, next: NextFunction) => {
-  try {
-    const { id } = req.params;
+router.get(
+  '/:id/accessibility',
+  requireAuth,
+  async (req: any, res: Response, next: NextFunction) => {
+    try {
+      const { id } = req.params;
 
-    // Enforce own settings via relation query constraint
-    const settings = await prisma.accessibilitySettings.findFirst({
-      where: {
-        userId: id,
-        user: {
-          id: req.user.id, // Enforced at query level
+      // Enforce own settings via relation query constraint
+      const settings = await prisma.accessibilitySettings.findFirst({
+        where: {
+          userId: id,
+          user: {
+            id: req.user.id, // Enforced at query level
+          },
         },
-      },
-    });
-
-    if (!settings) {
-      return res.status(404).json({
-        error: 'Accessibility settings not found or access denied',
-        code: 'NOT_FOUND',
-        status: 404,
       });
-    }
 
-    const parsedSettings = parseSettingsFields(settings);
-    return res.status(200).json(parsedSettings);
-  } catch (error) {
-    next(error);
+      if (!settings) {
+        return res.status(404).json({
+          error: 'Accessibility settings not found or access denied',
+          code: 'NOT_FOUND',
+          status: 404,
+        });
+      }
+
+      const parsedSettings = parseSettingsFields(settings);
+      return res.status(200).json(parsedSettings);
+    } catch (error) {
+      next(error);
+    }
   }
-});
+);
 
 /**
  * PATCH /api/users/:id/accessibility
  * Update user's accessibility profile immediately.
  */
-router.patch('/:id/accessibility', requireAuth, async (req: any, res: Response, next: NextFunction) => {
-  try {
-    const { id } = req.params;
-    const {
-      hapticEnabled,
-      hapticIntensity,
-      voiceSpeed,
-      voicePitch,
-      highContrast,
-      largeText,
-      screenReaderMode,
-      notificationPreferences,
-    } = req.body;
+router.patch(
+  '/:id/accessibility',
+  requireAuth,
+  async (req: any, res: Response, next: NextFunction) => {
+    try {
+      const { id } = req.params;
+      const {
+        hapticEnabled,
+        hapticIntensity,
+        voiceSpeed,
+        voicePitch,
+        highContrast,
+        largeText,
+        screenReaderMode,
+        theme,
+        dyslexicFont,
+        notificationPreferences,
+      } = req.body;
 
-    const data: Record<string, any> = {};
-    if (hapticEnabled !== undefined) data.hapticEnabled = !!hapticEnabled;
-    if (hapticIntensity !== undefined) data.hapticIntensity = String(hapticIntensity);
-    if (voiceSpeed !== undefined) data.voiceSpeed = parseFloat(voiceSpeed);
-    if (voicePitch !== undefined) data.voicePitch = parseFloat(voicePitch);
-    if (highContrast !== undefined) data.highContrast = !!highContrast;
-    if (largeText !== undefined) data.largeText = !!largeText;
-    if (screenReaderMode !== undefined) data.screenReaderMode = !!screenReaderMode;
-    if (notificationPreferences !== undefined) {
-      data.notificationPreferences = typeof notificationPreferences === 'string'
-        ? notificationPreferences
-        : JSON.stringify(notificationPreferences);
-    }
+      const data: Record<string, any> = {};
+      if (hapticEnabled !== undefined) data.hapticEnabled = !!hapticEnabled;
+      if (hapticIntensity !== undefined) data.hapticIntensity = String(hapticIntensity);
+      if (voiceSpeed !== undefined) data.voiceSpeed = parseFloat(voiceSpeed);
+      if (voicePitch !== undefined) data.voicePitch = parseFloat(voicePitch);
+      if (highContrast !== undefined) data.highContrast = !!highContrast;
+      if (largeText !== undefined) data.largeText = !!largeText;
+      if (screenReaderMode !== undefined) data.screenReaderMode = !!screenReaderMode;
+      if (theme !== undefined) data.theme = String(theme);
+      if (dyslexicFont !== undefined) data.dyslexicFont = !!dyslexicFont;
+      if (notificationPreferences !== undefined) {
+        data.notificationPreferences =
+          typeof notificationPreferences === 'string'
+            ? notificationPreferences
+            : JSON.stringify(notificationPreferences);
+      }
 
-    // Verify own settings update via transaction query
-    const targetSettings = await prisma.accessibilitySettings.findFirst({
-      where: {
-        userId: id,
-        user: { id: req.user.id }, // Enforced at query level
-      },
-    });
-
-    if (!targetSettings) {
-      return res.status(404).json({
-        error: 'Accessibility settings not found or access denied',
-        code: 'NOT_FOUND',
-        status: 404,
+      // Verify own settings update via transaction query
+      const targetSettings = await prisma.accessibilitySettings.findFirst({
+        where: {
+          userId: id,
+          user: { id: req.user.id }, // Enforced at query level
+        },
       });
+
+      if (!targetSettings) {
+        return res.status(404).json({
+          error: 'Accessibility settings not found or access denied',
+          code: 'NOT_FOUND',
+          status: 404,
+        });
+      }
+
+      const updatedSettings = await prisma.accessibilitySettings.update({
+        where: { id: targetSettings.id },
+        data,
+      });
+
+      const parsedSettings = parseSettingsFields(updatedSettings);
+      return res.status(200).json(parsedSettings);
+    } catch (error) {
+      next(error);
     }
-
-    const updatedSettings = await prisma.accessibilitySettings.update({
-      where: { id: targetSettings.id },
-      data,
-    });
-
-    const parsedSettings = parseSettingsFields(updatedSettings);
-    return res.status(200).json(parsedSettings);
-  } catch (error) {
-    next(error);
   }
-});
+);
 
 export default router;

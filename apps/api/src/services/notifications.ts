@@ -24,8 +24,10 @@ try {
   } else {
     console.warn('Firebase configuration missing. Push notifications will run in Mock mode.');
   }
-} catch (error) {
-  console.error('Failed to initialize Firebase Admin SDK. Running in Mock mode:', error);
+} catch (error: any) {
+  console.log(
+    `[INFO] Firebase not configured (${error.message || 'Unknown error'}). Push notifications will run in Mock mode.`
+  );
 }
 
 // Global registry of scheduled node-cron tasks to prevent memory leaks
@@ -76,7 +78,10 @@ export class NotificationService {
         } catch {
           prefs = {};
         }
-      } else if (settings?.notificationPreferences && typeof settings.notificationPreferences === 'object') {
+      } else if (
+        settings?.notificationPreferences &&
+        typeof settings.notificationPreferences === 'object'
+      ) {
         prefs = settings.notificationPreferences;
       }
 
@@ -105,7 +110,9 @@ export class NotificationService {
 
       if (firebaseApp) {
         const response = await admin.messaging().sendEachForMulticast(message);
-        console.log(`[PUSH SUCCESS] Multicast delivery status: ${response.successCount} sent successfully.`);
+        console.log(
+          `[PUSH SUCCESS] Multicast delivery status: ${response.successCount} sent successfully.`
+        );
       } else {
         console.log(`[PUSH MOCK] Send push payload directly in mock:`, JSON.stringify(message));
       }
@@ -158,7 +165,9 @@ export class NotificationService {
 
       const cronExpression = `${minute} ${hour} ${day} ${month} *`;
 
-      console.log(`[SCHEDULE] Scheduled reminder for Event "${event.title}" on cron: ${cronExpression} (Booking ID: ${bookingId})`);
+      console.log(
+        `[SCHEDULE] Scheduled reminder for Event "${event.title}" on cron: ${cronExpression} (Booking ID: ${bookingId})`
+      );
 
       const task = cron.schedule(cronExpression, async () => {
         // Stop and remove job so it runs only once

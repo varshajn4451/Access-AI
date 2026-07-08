@@ -5,7 +5,16 @@ import { useAccessibilityStore } from '../stores/accessibilityStore';
 import { useAccessibility } from '../hooks/useAccessibility';
 import { api } from '../services/api';
 import { Button } from '../components/common/Button';
-import { Mic, Volume2, Vibrate, CheckCircle, ArrowRight, Accessibility, Sparkles, ChevronLeft } from 'lucide-react';
+import {
+  Mic,
+  Volume2,
+  Vibrate,
+  CheckCircle,
+  ArrowRight,
+  Accessibility,
+  Sparkles,
+  ChevronLeft,
+} from 'lucide-react';
 
 export const Onboarding: React.FC = () => {
   const { user } = useAuthStore();
@@ -13,7 +22,9 @@ export const Onboarding: React.FC = () => {
   const { engine } = useAccessibility();
 
   const [step, setStep] = useState(1);
-  const [selectedDisabilities, setSelectedDisabilities] = useState<string[]>(user?.disabilityType || []);
+  const [selectedDisabilities, setSelectedDisabilities] = useState<string[]>(
+    user?.disabilityType || []
+  );
   const [micTested, setMicTested] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [micStatus, setMicStatus] = useState<'idle' | 'listening' | 'success' | 'failed'>('idle');
@@ -25,41 +36,43 @@ export const Onboarding: React.FC = () => {
   const handleToggleDisability = (type: string) => {
     engine.haptic.trigger(engine.haptic.patterns.buttonPress);
     if (selectedDisabilities.includes(type)) {
-      setSelectedDisabilities(prev => prev.filter(t => t !== type));
+      setSelectedDisabilities((prev) => prev.filter((t) => t !== type));
     } else {
-      setSelectedDisabilities(prev => [...prev, type]);
+      setSelectedDisabilities((prev) => [...prev, type]);
     }
   };
 
   const handleNextStep = () => {
     engine.haptic.trigger(engine.haptic.patterns.buttonPress);
     if (step === 1) {
-      engine.screenReader.announce("Disability choices registered. Proceeding to voice and haptic diagnostics.");
+      engine.screenReader.announce(
+        'Disability choices registered. Proceeding to voice and haptic diagnostics.'
+      );
       setStep(2);
     } else if (step === 2) {
-      engine.screenReader.announce("Diagnostics complete. Finalizing setup.");
+      engine.screenReader.announce('Diagnostics complete. Finalizing setup.');
       setStep(3);
     }
   };
 
   const handlePrevStep = () => {
     engine.haptic.trigger(engine.haptic.patterns.buttonPress);
-    setStep(prev => prev - 1);
+    setStep((prev) => prev - 1);
   };
 
   const testHaptics = () => {
     engine.haptic.trigger(engine.haptic.patterns.success);
-    engine.screenReader.announce("Haptic pattern test completed successfully.");
+    engine.screenReader.announce('Haptic pattern test completed successfully.');
   };
 
   const testSpeech = () => {
-    engine.voice.speak("This is a speech synthesizer diagnostic test. Welcome to Access A I.");
+    engine.voice.speak('This is a speech synthesizer diagnostic test. Welcome to Access A I.');
   };
 
   const testMicrophone = () => {
     if (!engine.voice.isSupported()) {
       setMicStatus('failed');
-      engine.screenReader.announce("Microphone input is not supported in this browser.");
+      engine.screenReader.announce('Microphone input is not supported in this browser.');
       return;
     }
 
@@ -67,19 +80,22 @@ export const Onboarding: React.FC = () => {
     setIsListening(true);
     setMicStatus('listening');
     setTranscriptText('');
-    engine.screenReader.announce("Microphone listening. Please speak aloud: Access");
+    engine.screenReader.announce('Microphone listening. Please speak aloud: Access');
 
     engine.voice.listen(
       (result) => {
         setTranscriptText(result);
-        const match = result.toLowerCase().includes('access') || result.toLowerCase().includes('ai') || result.length > 2;
+        const match =
+          result.toLowerCase().includes('access') ||
+          result.toLowerCase().includes('ai') ||
+          result.length > 2;
         if (match) {
           setMicStatus('success');
           setMicTested(true);
           setIsListening(false);
           engine.voice.stopListening();
           engine.haptic.trigger(engine.haptic.patterns.success);
-          engine.voice.speak("Voice registration successful.");
+          engine.voice.speak('Voice registration successful.');
         }
       },
       () => {
@@ -96,7 +112,7 @@ export const Onboarding: React.FC = () => {
         engine.voice.stopListening();
         setIsListening(false);
         setMicStatus('failed');
-        engine.voice.speak("Voice recognition timed out. Please try again.");
+        engine.voice.speak('Voice recognition timed out. Please try again.');
       }
     }, 6000);
   };
@@ -108,7 +124,7 @@ export const Onboarding: React.FC = () => {
     try {
       // 1. Save chosen disability types to user profile
       const userResponse = await api.patch(`/api/users/${user.id}`, {
-        disabilityType: selectedDisabilities
+        disabilityType: selectedDisabilities,
       });
 
       // 2. Adjust default settings helper profiles
@@ -136,7 +152,7 @@ export const Onboarding: React.FC = () => {
       // 4. Save local onboarded flag
       localStorage.setItem(`onboarded_${user.id}`, 'true');
 
-      engine.screenReader.announce("Profile optimized successfully. Entering main console.");
+      engine.screenReader.announce('Profile optimized successfully. Entering main console.');
       navigate('/');
     } catch (err) {
       console.error(err);
@@ -149,7 +165,6 @@ export const Onboarding: React.FC = () => {
   return (
     <div className="min-h-screen bg-black flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 font-sans">
       <div className="w-full max-w-xl bg-bg-secondary border border-neutral-850 p-8 rounded-2xl shadow-2xl relative overflow-hidden">
-        
         {/* Decorative background glow */}
         <div className="absolute top-0 right-0 w-64 h-64 bg-accent-primary/5 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-64 h-64 bg-accent-secondary/5 rounded-full blur-3xl pointer-events-none" />
@@ -158,7 +173,9 @@ export const Onboarding: React.FC = () => {
         <div className="flex justify-between items-center mb-8 border-b border-neutral-900 pb-4">
           <div className="flex items-center gap-2">
             <Accessibility className="text-accent-primary" size={24} />
-            <span className="font-extrabold text-white tracking-wide text-lg">AccessAI Config Wizard</span>
+            <span className="font-extrabold text-white tracking-wide text-lg">
+              AccessAI Config Wizard
+            </span>
           </div>
           <span className="text-xs font-bold text-accent-secondary bg-accent-secondary/15 px-3 py-1 rounded-full uppercase tracking-wider">
             Step {step} of 3
@@ -173,7 +190,8 @@ export const Onboarding: React.FC = () => {
                 <Sparkles className="text-accent-primary" size={20} /> Welcome to AccessAI!
               </h1>
               <p className="text-sm text-text-secondary">
-                To build your personalized interface, please select any accessibility profiles that apply.
+                To build your personalized interface, please select any accessibility profiles that
+                apply.
               </p>
             </div>
 
@@ -245,7 +263,8 @@ export const Onboarding: React.FC = () => {
             <div className="space-y-2">
               <h1 className="text-2xl font-bold text-white tracking-tight">System Diagnostics</h1>
               <p className="text-sm text-text-secondary">
-                Let's run a quick diagnostic check to ensure your browser supports the selected accessibility services.
+                Let&apos;s run a quick diagnostic check to ensure your browser supports the selected
+                accessibility services.
               </p>
             </div>
 
@@ -257,9 +276,11 @@ export const Onboarding: React.FC = () => {
                     <Mic size={16} className="text-accent-primary" /> Microphone Diagnostics Check
                   </h3>
                   <p className="text-xs text-text-secondary">
-                    Click the start button and say the word <strong className="text-white">"Access"</strong> to test mic speech recognition.
+                    Click the start button and say the word{' '}
+                    <strong className="text-white">&quot;Access&quot;</strong> to test mic speech
+                    recognition.
                   </p>
-                  
+
                   <div className="flex items-center gap-3">
                     <Button
                       type="button"
@@ -268,20 +289,36 @@ export const Onboarding: React.FC = () => {
                       disabled={isListening}
                       className="text-xs"
                     >
-                      {isListening ? 'Listening...' : micTested ? 'Run Test Again' : 'Start Speech Diagnostic'}
+                      {isListening
+                        ? 'Listening...'
+                        : micTested
+                          ? 'Run Test Again'
+                          : 'Start Speech Diagnostic'}
                     </Button>
                     <span className="text-xs font-semibold">
-                      {micStatus === 'listening' && <span className="text-accent-secondary animate-pulse">🎤 Listening carefully...</span>}
-                      {micStatus === 'success' && <span className="text-accent-primary flex items-center gap-1">✓ Speech parsed successfully!</span>}
-                      {micStatus === 'failed' && <span className="text-[#FF4444]">✗ Diagnostic failed. Try again.</span>}
-                      {micStatus === 'idle' && !micTested && <span className="text-text-secondary">Ready.</span>}
+                      {micStatus === 'listening' && (
+                        <span className="text-accent-secondary animate-pulse">
+                          🎤 Listening carefully...
+                        </span>
+                      )}
+                      {micStatus === 'success' && (
+                        <span className="text-accent-primary flex items-center gap-1">
+                          ✓ Speech parsed successfully!
+                        </span>
+                      )}
+                      {micStatus === 'failed' && (
+                        <span className="text-[#FF4444]">✗ Diagnostic failed. Try again.</span>
+                      )}
+                      {micStatus === 'idle' && !micTested && (
+                        <span className="text-text-secondary">Ready.</span>
+                      )}
                     </span>
                   </div>
 
                   {transcriptText && (
                     <div className="bg-black p-2.5 rounded border border-neutral-900 text-xs">
                       <span className="text-text-secondary">Recognized: </span>
-                      <strong className="text-white">"{transcriptText}"</strong>
+                      <strong className="text-white">&quot;{transcriptText}&quot;</strong>
                     </div>
                   )}
                 </div>
@@ -291,10 +328,12 @@ export const Onboarding: React.FC = () => {
               {selectedDisabilities.includes('blind') && (
                 <div className="bg-neutral-950 border border-neutral-900 p-5 rounded-xl space-y-3">
                   <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                    <Volume2 size={16} className="text-accent-secondary" /> Speech Synthesizer Output Check
+                    <Volume2 size={16} className="text-accent-secondary" /> Speech Synthesizer
+                    Output Check
                   </h3>
                   <p className="text-xs text-text-secondary">
-                    Test the vocalizer engine to confirm text elements are announced clearly on this device.
+                    Test the vocalizer engine to confirm text elements are announced clearly on this
+                    device.
                   </p>
                   <Button
                     type="button"
@@ -311,10 +350,12 @@ export const Onboarding: React.FC = () => {
               {selectedDisabilities.includes('deaf') && (
                 <div className="bg-neutral-950 border border-neutral-900 p-5 rounded-xl space-y-3">
                   <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                    <Vibrate size={16} className="text-accent-primary" /> Haptic Vibration Feedback Check
+                    <Vibrate size={16} className="text-accent-primary" /> Haptic Vibration Feedback
+                    Check
                   </h3>
                   <p className="text-xs text-text-secondary">
-                    Test if your device supports physical vibratory alerts. Works on mobile browser engines.
+                    Test if your device supports physical vibratory alerts. Works on mobile browser
+                    engines.
                   </p>
                   <Button
                     type="button"
@@ -331,7 +372,8 @@ export const Onboarding: React.FC = () => {
               {selectedDisabilities.length === 0 && (
                 <div className="bg-neutral-950 border border-neutral-900 p-5 rounded-xl text-center space-y-2">
                   <p className="text-xs text-text-secondary">
-                    No custom disability profiles were selected. AccessAI will load with general keyboard & contrast settings.
+                    No custom disability profiles were selected. AccessAI will load with general
+                    keyboard & contrast settings.
                   </p>
                 </div>
               )}
@@ -363,7 +405,9 @@ export const Onboarding: React.FC = () => {
               <div className="mx-auto w-12 h-12 bg-accent-primary/10 rounded-full flex items-center justify-center mb-2 border border-accent-primary/20">
                 <CheckCircle className="text-accent-primary" size={28} />
               </div>
-              <h1 className="text-2xl font-bold text-white tracking-tight">Configuration Complete</h1>
+              <h1 className="text-2xl font-bold text-white tracking-tight">
+                Configuration Complete
+              </h1>
               <p className="text-sm text-text-secondary">
                 You are ready to enter AccessAI. Below is a summary of your active modules.
               </p>
@@ -373,29 +417,37 @@ export const Onboarding: React.FC = () => {
               <h3 className="text-xs font-extrabold text-accent-secondary tracking-widest uppercase">
                 Active Configurations
               </h3>
-              
+
               <ul className="space-y-2">
                 <li className="flex justify-between items-center text-xs border-b border-neutral-900 pb-2">
                   <span className="text-text-secondary font-medium">Disabilities Configured</span>
                   <strong className="text-white capitalize">
-                    {selectedDisabilities.length > 0 ? selectedDisabilities.join(', ') : 'None (General)'}
+                    {selectedDisabilities.length > 0
+                      ? selectedDisabilities.join(', ')
+                      : 'None (General)'}
                   </strong>
                 </li>
                 {selectedDisabilities.includes('blind') && (
                   <li className="flex justify-between items-center text-xs border-b border-neutral-900 pb-2">
-                    <span className="text-text-secondary font-medium">Text-to-Speech Vocalizer</span>
+                    <span className="text-text-secondary font-medium">
+                      Text-to-Speech Vocalizer
+                    </span>
                     <strong className="text-accent-primary">ACTIVE</strong>
                   </li>
                 )}
                 {selectedDisabilities.includes('deaf') && (
                   <li className="flex justify-between items-center text-xs border-b border-neutral-900 pb-2">
-                    <span className="text-text-secondary font-medium">Haptic Feedback Pulse Alerts</span>
+                    <span className="text-text-secondary font-medium">
+                      Haptic Feedback Pulse Alerts
+                    </span>
                     <strong className="text-accent-primary">ACTIVE</strong>
                   </li>
                 )}
                 {selectedDisabilities.includes('motor') && (
                   <li className="flex justify-between items-center text-xs border-b border-neutral-900 pb-2">
-                    <span className="text-text-secondary font-medium">Hands-free Voice Commands</span>
+                    <span className="text-text-secondary font-medium">
+                      Hands-free Voice Commands
+                    </span>
                     <strong className="text-accent-primary">ACTIVE</strong>
                   </li>
                 )}
@@ -422,7 +474,6 @@ export const Onboarding: React.FC = () => {
             </div>
           </div>
         )}
-
       </div>
     </div>
   );

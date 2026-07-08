@@ -50,39 +50,97 @@ AccessAI is a production-ready, accessibility-first AI assistant platform design
 ## Local Setup
 
 ### 1. Install Workspace Dependencies
+
 From the repository root directory, run:
+
 ```bash
 npm install
 ```
 
 ### 2. Configure Environment Secrets
+
 A root-level `.env` file is already created based on `.env.example`.
 For the API and Web apps, the local configurations are preconfigured in:
+
 - `apps/api/.env` (configured for SQLite and mock AI credentials)
 - `apps/web/.env.local` (configured for frontend API routes)
 
 ### 3. Setup Database Schema and Migrations
+
 Run the migrations command from the root directory:
+
 ```bash
 npm run db:migrate
 ```
 
 ### 4. Seed Database
+
 Load sample records (users, events, and chatrooms) from the root directory:
+
 ```bash
 npm run db:seed
 ```
 
 ### 5. Launch Application Servers
+
 To start the API server (Port 3001):
+
 ```bash
 npm run dev:api
 ```
 
 To start the React frontend (Port 3000):
+
 ```bash
 npm run dev:web
 ```
+
+### 6. Code Quality (Linting & Formatting)
+
+To check the entire codebase for ESLint and Prettier issues, run:
+
+```bash
+npm run lint
+```
+
+To automatically format the code using Prettier, run:
+
+```bash
+npm run format
+```
+
+Husky is also configured to run `lint-staged` before every commit, automatically verifying and formatting any staged files.
+
+### 7. Production Build
+
+To test the production build compilation for both apps, run:
+
+```bash
+npm run build:api
+npm run build:web
+```
+
+---
+
+## Complete Scripts Usage
+
+Below is the complete list of run commands available via `package.json` for development, building, testing, and operations:
+
+| Command              | Description                                                                      |
+| :------------------- | :------------------------------------------------------------------------------- |
+| `npm run dev`        | Runs `./dev.sh` to start both the API and Web applications concurrently.         |
+| `npm run dev:api`    | Starts only the backend Express API server in development mode.                  |
+| `npm run dev:web`    | Starts only the frontend React application in development mode.                  |
+| `npm run build:api`  | Compiles the backend TypeScript into the `dist` folder.                          |
+| `npm run build:web`  | Builds the frontend application for production deployment.                       |
+| `npm run test:api`   | Runs unit tests for the backend API workspace.                                   |
+| `npm run test:web`   | Runs unit tests for the frontend Web workspace.                                  |
+| `npm run test`       | Runs tests across all workspaces concurrently.                                   |
+| `npm run db:migrate` | Runs Prisma schema migrations against the SQLite database.                       |
+| `npm run db:seed`    | Populates the database with initial demo data.                                   |
+| `npm run lint`       | Scans for syntax issues and enforces ESLint rules across `.ts` and `.tsx` files. |
+| `npm run format`     | Enforces code styling uniformly utilizing Prettier.                              |
+| `npm run prepare`    | Invokes Husky setup. (Automatically executed upon initial `npm install`)         |
 
 ---
 
@@ -90,11 +148,11 @@ npm run dev:web
 
 All accounts share the password: `password123`.
 
-| Profile Type | Email Address | Accessibility Defaults |
-| :--- | :--- | :--- |
-| **Deaf / Hard of Hearing** | `deaf@accessai.com` | High vibration alerts, haptics enabled, TTS off |
+| Profile Type                  | Email Address        | Accessibility Defaults                                           |
+| :---------------------------- | :------------------- | :--------------------------------------------------------------- |
+| **Deaf / Hard of Hearing**    | `deaf@accessai.com`  | High vibration alerts, haptics enabled, TTS off                  |
 | **Blind / Visually Impaired** | `blind@accessai.com` | Screen reader mode on, TTS speech output auto-speak, haptics off |
-| **Motor Impaired** | `motor@accessai.com` | High contrast colors active, large text on, speech listening on |
+| **Motor Impaired**            | `motor@accessai.com` | High contrast colors active, large text on, speech listening on  |
 
 ---
 

@@ -65,78 +65,57 @@ const setCached = async (key: string, value: string, ttlSeconds = 300) => {
 };
 
 export class AIService {
-  private static async callGemini(
+  private static async callAIProvider(
     systemPrompt: string,
     history: { role: 'user' | 'assistant'; content: string }[],
     retries = 3,
     delay = 1000
   ): Promise<string> {
-    const apiKey = process.env.GEMINI_API_KEY || 'mock-api-key';
-    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
+    const apiKey = process.env.AI_API_KEY || 'mock-api-key';
+    const baseUrl = process.env.AI_BASE_URL || 'https://openrouter.ai/api/v1/chat/completions';
+    const model = process.env.AI_MODEL || 'google/gemini-pro';
 
-    console.log(`[AIService.callGemini] API key is present: ${!!apiKey}, URL: https://generativelanguage.googleapis.com/...`);
-    
-    // Format history for Gemini generateContent API
-    const contents = history.map(msg => ({
-      role: msg.role === 'assistant' ? 'model' : 'user',
-      parts: [{ text: msg.content }]
-    }));
+    // Format history for OpenAI standard format
+    const messages = [{ role: 'system', content: systemPrompt }, ...history];
 
-    console.log(`[AIService.callGemini] Sending request to Gemini API... systemPrompt length: ${systemPrompt.length}, history messages: ${contents.length}`);
+    console.log(
+      `[AIService.callGemini] Sending request to Gemini API... systemPrompt length: ${systemPrompt.length}, history messages: ${history.length}`
+    );
     try {
       const response = await axios.post(
-        geminiUrl,
+        baseUrl,
         {
-          contents: contents,
-          systemInstruction: {
-            parts: [{ text: systemPrompt }]
-          },
-          generationConfig: {
-            maxOutputTokens: 1024,
-          }
+          model: model,
+          max_tokens: 1024,
+          messages: messages,
         },
         {
           headers: {
-            'content-type': 'application/json',
+            Authorization: `Bearer ${apiKey}`,
+            'Content-Type': 'application/json',
           },
         }
       );
-      
-      if (response.data && response.data.candidates && response.data.candidates[0]?.content?.parts?.[0]) {
-        return response.data.candidates[0].content.parts[0].text;
+
+      if (response.data && response.data.choices && response.data.choices[0].message) {
+        return response.data.choices[0].message.content;
       }
-      throw new Error('Invalid response structure from Gemini API');
+      throw new Error('Invalid response structure from AI API');
     } catch (error: any) {
-      const isRateLimitOrServer = 
-        error.response?.status === 429 || 
-        error.response?.status >= 500;
+      const isRateLimitOrServer = error.response?.status === 429 || error.response?.status >= 500;
 
       if (retries > 0 && isRateLimitOrServer) {
-        console.warn(`Gemini API rate-limited or failed. Retrying in ${delay}ms...`);
+        console.warn(`AI API rate-limited or failed. Retrying in ${delay}ms...`);
         await new Promise((resolve) => setTimeout(resolve, delay));
-        return this.callGemini(systemPrompt, history, retries - 1, delay * 2);
+        return this.callAIProvider(systemPrompt, history, retries - 1, delay * 2);
       }
 
       // If mock key, return dummy response for sandbox/testing
-      if (apiKey === 'mock-api-key-for-testing' || apiKey === 'mock-api-key' || apiKey.startsWith('your-gemini')) {
-        const lastUserMsg = history.filter(m => m.role === 'user').pop()?.content || '';
-        let reply = `[Mock Mode] Simulated AI response to: "${lastUserMsg}".`;
-        
-        if (systemPrompt.includes('blind')) {
-          reply += `\n\n[Visual Description for Screen Reader]: The user interface shows a dark theme with high contrast. At the top, there is a navigation bar. The sidebar lists active conversations. The main screen contains a scrollable chat area with large readable text, and a microphone button is highlighted in yellow at the bottom-right corner.`;
-        }
-        if (systemPrompt.includes('deaf')) {
-          reply += `\n\n[Audio Transcript]: (A gentle confirmation bell chime rings to confirm message receipt).`;
-        }
-        if (systemPrompt.includes('motor')) {
-          reply += `\n\n[Action Confirmation]: Please say "Yes" or press Enter to confirm sending this request.`;
-        }
-        
-        reply += `\n\n(Note: To receive real Gemini AI answers, please configure a valid GEMINI_API_KEY inside your apps/api/.env file).`;
-        return reply;
+      if (apiKey === 'mock-api-key' || apiKey.startsWith('your-')) {
+        return `Hello! This is an adaptive AI response from AccessAI tailored to your needs. Visuals are described if you are blind, audio has alternatives if you are deaf, and critical actions will be confirmed if you have motor impairment. (Mock Mode - Model: ${model})`;
       }
 
-      throw new Error(error.response?.data?.error?.message || error.message || 'Gemini API Error');
+      throw new Error(error.response?.data?.error?.message || error.message || 'AI API Error');
     }
   }
 
@@ -145,9 +124,12 @@ export class AIService {
     userMessage: string,
     disabilityType: string[]
   ): Promise<string> {
-    console.log(`[AIService.sendMessage] Started for conversationId: ${conversationId}, message: "${userMessage}", disabilityType:`, disabilityType);
+    console.log(
+      `[AIService.sendMessage] Started for conversationId: ${conversationId}, message: "${userMessage}", disabilityType:`,
+      disabilityType
+    );
     const cacheKey = `ai:${conversationId}:${Buffer.from(userMessage).toString('base64').substring(0, 32)}`;
-    
+
     // Check Cache
     const cachedResponse = await getCached(cacheKey);
     if (cachedResponse) {
@@ -187,8 +169,8 @@ export class AIService {
     // Add current user message
     history.push({ role: 'user', content: userMessage });
 
-    // Call Gemini
-    const aiResponse = await this.callGemini(systemPrompt, history);
+    // Call AI Provider
+    const aiResponse = await this.callAIProvider(systemPrompt, history);
 
     // Save to Database (Stringified JSON array for SQLite)
     const updatedMessages = [

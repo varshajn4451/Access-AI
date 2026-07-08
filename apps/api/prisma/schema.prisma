@@ -34,6 +34,8 @@ model AccessibilitySettings {
   highContrast            Boolean  @default(false)
   largeText               Boolean  @default(false)
   screenReaderMode        Boolean  @default(false)
+  theme                   String   @default("dark")
+  dyslexicFont            Boolean  @default(false)
   notificationPreferences String   @default("{}") // Stored as JSON string
 }
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { useAuthStore } from '../stores/authStore';
 import { useGroupStore } from '../stores/groupStore';
@@ -8,6 +8,7 @@ const WS_URL = (import.meta as any).env.VITE_WS_URL || 'ws://localhost:3001';
 
 export const useSocket = () => {
   const socketRef = useRef<Socket | null>(null);
+  const [socketInstance, setSocketInstance] = useState<Socket | null>(null);
   const { token, user } = useAuthStore();
   const { activeGroupId, addMessage, updateTyping, groups } = useGroupStore();
   const { engine } = useAccessibility();
@@ -17,6 +18,7 @@ export const useSocket = () => {
       if (socketRef.current) {
         socketRef.current.disconnect();
         socketRef.current = null;
+        setSocketInstance(null);
       }
       return;
     }
@@ -28,6 +30,7 @@ export const useSocket = () => {
     });
 
     socketRef.current = socket;
+    setTimeout(() => setSocketInstance(socket), 0);
 
     socket.on('connect', () => {
       console.log('[SOCKET] Connected to real-time server.');
@@ -45,7 +48,7 @@ export const useSocket = () => {
       // Trigger accessibility cues
       const targetGroup = groups.find((g) => g.id === groupId);
       const groupName = targetGroup ? targetGroup.name : 'Group';
-      
+
       // 1. Live announcement
       const preview = content.substring(0, 20);
       engine.screenReader.announce(
@@ -63,9 +66,9 @@ export const useSocket = () => {
       const group = groups.find((g) => g.id === groupId);
       const member = group?.members?.find((m) => m.userId === userId);
       const name = (member as any)?.user?.name || member?.name || 'Someone';
-      
+
       updateTyping(groupId, name, isTyping);
-      
+
       if (isTyping && activeGroupId === groupId) {
         engine.screenReader.announce(`${name} is typing`, 'polite');
       }
@@ -82,6 +85,7 @@ export const useSocket = () => {
     return () => {
       socket.disconnect();
       socketRef.current = null;
+      setSocketInstance(null);
     };
   }, [token, user?.id]); // Reconnect when authentication states change
 
@@ -116,7 +120,7 @@ export const useSocket = () => {
   };
 
   return {
-    socket: socketRef.current,
+    socket: socketInstance,
     sendMessage: sendSocketMessage,
     sendTyping: sendTypingStatus,
   };

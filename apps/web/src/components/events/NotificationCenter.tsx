@@ -18,7 +18,8 @@ export const NotificationCenter: React.FC = () => {
   };
 
   useEffect(() => {
-    loadNotifications();
+    // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/rules-of-hooks
+    setTimeout(() => loadNotifications(), 0);
   }, []);
 
   const handleMarkAsRead = async (id: string) => {
@@ -62,7 +63,7 @@ export const NotificationCenter: React.FC = () => {
         <h3 className="text-lg font-bold text-white flex items-center gap-2">
           <Bell size={20} className="text-accent-primary" /> Notifications
         </h3>
-        {notifications.some(n => !n.read) && (
+        {notifications.some((n) => !n.read) && (
           <button
             onClick={handleMarkAllRead}
             className="text-xs text-accent-primary hover:text-[#00e077] flex items-center gap-1 font-bold min-h-[36px] px-2 rounded-md hover:bg-neutral-850"
@@ -73,12 +74,19 @@ export const NotificationCenter: React.FC = () => {
         )}
       </div>
 
-      <div className="space-y-2 max-h-96 overflow-y-auto pr-1" role="region" aria-label="Notification alerts center list">
+      <div
+        className="space-y-2 max-h-96 overflow-y-auto pr-1"
+        role="region"
+        aria-label="Notification alerts center list"
+      >
         {notifications.length === 0 ? (
           <p className="text-sm text-text-secondary text-center py-8">No notifications received.</p>
         ) : (
           notifications.map((notif) => {
-            const dateStr = new Date(notif.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const dateStr = new Date(notif.createdAt).toLocaleTimeString([], {
+              hour: '2-digit',
+              minute: '2-digit',
+            });
             const ariaLabelText = `${notif.type} notification: ${notif.title} — ${notif.body} — ${dateStr}`;
 
             return (

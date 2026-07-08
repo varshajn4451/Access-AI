@@ -18,16 +18,6 @@ export const VoiceInputButton: React.FC<VoiceInputButtonProps> = ({
   const { engine } = useAccessibility();
   const [isProcessing, setIsProcessing] = useState(false);
 
-  // Global Alt+V key toggle
-  useEffect(() => {
-    const handleGlobalVoiceToggle = () => {
-      handleToggle();
-    };
-
-    window.addEventListener('toggle-voice-input', handleGlobalVoiceToggle);
-    return () => window.removeEventListener('toggle-voice-input', handleGlobalVoiceToggle);
-  }, [isListening, isSupported]);
-
   const handleToggle = () => {
     if (!isSupported) {
       engine.haptic.trigger('error');
@@ -52,7 +42,7 @@ export const VoiceInputButton: React.FC<VoiceInputButtonProps> = ({
 
     toggleListening((text: string) => {
       const normalized = text.toLowerCase().trim();
-      
+
       // Parse Voice Command: send [message]
       if (normalized.startsWith('send ')) {
         const spokenMsg = text.substring(5);
@@ -76,6 +66,16 @@ export const VoiceInputButton: React.FC<VoiceInputButtonProps> = ({
       onTranscript(text);
     });
   };
+
+  // Global Alt+V key toggle
+  useEffect(() => {
+    const handleGlobalVoiceToggle = () => {
+      handleToggle();
+    };
+
+    window.addEventListener('toggle-voice-input', handleGlobalVoiceToggle);
+    return () => window.removeEventListener('toggle-voice-input', handleGlobalVoiceToggle);
+  }, [isListening, isSupported]);
 
   if (!isSupported) {
     return (
@@ -116,11 +116,7 @@ export const VoiceInputButton: React.FC<VoiceInputButtonProps> = ({
           : 'bg-neutral-800 text-text-secondary hover:text-white border border-neutral-700 hover:border-accent-primary'
       }`}
     >
-      {isListening ? (
-        <Mic size={20} className="animate-bounce" />
-      ) : (
-        <MicOff size={20} />
-      )}
+      {isListening ? <Mic size={20} className="animate-bounce" /> : <MicOff size={20} />}
     </button>
   );
 };

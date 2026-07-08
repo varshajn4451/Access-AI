@@ -11,7 +11,7 @@ interface MessageInputProps {
 export const MessageInput: React.FC<MessageInputProps> = ({ onSend, disabled }) => {
   const [content, setContent] = useState('');
   const { engine } = useAccessibility();
-  
+
   const inputId = useId();
   const hintId = useId();
   const countId = useId();
@@ -25,7 +25,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({ onSend, disabled }) 
 
     onSend(content);
     setContent('');
-    
+
     // Focus back to textarea
     requestAnimationFrame(() => {
       textareaRef.current?.focus();
@@ -110,11 +110,12 @@ export const MessageInput: React.FC<MessageInputProps> = ({ onSend, disabled }) 
           <Send size={18} />
         </button>
       </div>
-      
+
       <div className="flex justify-between items-center px-1">
         {/* Dynamic Voice Hint description */}
         <span id={hintId} className="text-xs text-text-secondary">
-          Press Alt+V to toggle voice input. Say "send [message]" or "clear" to control by voice.
+          Press Alt+V to toggle voice input. Say &quot;send [message]&quot; or &quot;clear&quot; to
+          control by voice.
         </span>
 
         {/* Character counter */}
