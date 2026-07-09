@@ -1,12 +1,19 @@
 import { io, Socket } from 'socket.io-client';
 
-const WS_URL = (import.meta as any).env.VITE_WS_URL || 'ws://localhost:3001';
+let baseWsUrl = (import.meta as any).env.VITE_WS_URL || 'ws://localhost:3001';
+if (
+  typeof window !== 'undefined' &&
+  window.location.hostname &&
+  window.location.hostname !== 'localhost'
+) {
+  baseWsUrl = baseWsUrl.replace('localhost', window.location.hostname);
+}
 
 export let socket: Socket | null = null;
 
 export const connectSocket = (token: string) => {
   if (socket) return socket;
-  socket = io(WS_URL, {
+  socket = io(baseWsUrl, {
     auth: { token },
     transports: ['websocket'],
   });

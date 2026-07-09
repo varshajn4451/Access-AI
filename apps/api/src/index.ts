@@ -163,3 +163,4 @@ process.on('unhandledRejection', (reason: any, promise) => {
   );
   shutdown('UNHANDLED_REJECTION');
 });
+// Trigger reload

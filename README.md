@@ -144,15 +144,21 @@ Below is the complete list of run commands available via `package.json` for deve
 
 ---
 
-## Demo User Credentials
+## Demo User Accounts
 
-All accounts share the password: `password123`.
+In development mode, the OTP is returned directly in the API response (no SMS gateway needed).
 
-| Profile Type                  | Email Address        | Accessibility Defaults                                           |
-| :---------------------------- | :------------------- | :--------------------------------------------------------------- |
-| **Deaf / Hard of Hearing**    | `deaf@accessai.com`  | High vibration alerts, haptics enabled, TTS off                  |
-| **Blind / Visually Impaired** | `blind@accessai.com` | Screen reader mode on, TTS speech output auto-speak, haptics off |
-| **Motor Impaired**            | `motor@accessai.com` | High contrast colors active, large text on, speech listening on  |
+| Name             | Phone           | Profile | How to get OTP                                 |
+| :--------------- | :-------------- | :------ | :--------------------------------------------- |
+| **Arun Kumar**   | `+911111111111` | Deaf    | Returned in `POST /api/auth/send-otp` response |
+| **Meera Sharma** | `+912222222222` | Motor   | Returned in `POST /api/auth/send-otp` response |
+| **Rajan Iyer**   | `+913333333333` | Blind   | Returned in `POST /api/auth/send-otp` response |
+
+### Auth Flow
+
+1. Enter phone number at `/auth/phone`
+2. Select accessibility profile at `/auth/profile`
+3. Enter OTP at `/auth/otp` (check dev banner or API response for the code)
 
 ---
 

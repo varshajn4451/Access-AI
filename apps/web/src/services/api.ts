@@ -1,9 +1,16 @@
 import axios from 'axios';
 
-const API_URL = (import.meta as any).env.VITE_API_URL || 'http://localhost:3001';
+let baseApiUrl = (import.meta as any).env.VITE_API_URL || 'http://localhost:3001';
+if (
+  typeof window !== 'undefined' &&
+  window.location.hostname &&
+  window.location.hostname !== 'localhost'
+) {
+  baseApiUrl = baseApiUrl.replace('localhost', window.location.hostname);
+}
 
 export const api = axios.create({
-  baseURL: API_URL,
+  baseURL: baseApiUrl,
   headers: {
     'Content-Type': 'application/json',
   },

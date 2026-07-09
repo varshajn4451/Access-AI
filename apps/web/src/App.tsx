@@ -12,15 +12,24 @@ import Events from './pages/Events';
 import Groups from './pages/Groups';
 import Settings from './pages/Settings';
 import Onboarding from './pages/Onboarding';
-import Login from './pages/Login';
-import Register from './pages/Register';
+
+// OTP Auth Pages
+import PhoneEntry from './pages/auth/PhoneEntry';
+import ProfileSelect from './pages/auth/ProfileSelect';
+import OTPEntry from './pages/auth/OTPEntry';
 
 // Protected Route Guard
-const ProtectedRoute = ({ children, requireOnboarded = true }: { children: React.ReactNode; requireOnboarded?: boolean }) => {
+const ProtectedRoute = ({
+  children,
+  requireOnboarded = true,
+}: {
+  children: React.ReactNode;
+  requireOnboarded?: boolean;
+}) => {
   const { token, user } = useAuthStore();
 
   if (!token) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/auth/phone" replace />;
   }
 
   if (user && requireOnboarded && !localStorage.getItem(`onboarded_${user.id}`)) {
@@ -38,7 +47,7 @@ const PublicRoute = ({ children }: { children: React.ReactNode }) => {
   const { token } = useAuthStore();
 
   if (token) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/chat" replace />;
   }
 
   return <>{children}</>;
@@ -123,7 +132,9 @@ const AppContent: React.FC = () => {
       navigate(-1);
     });
     engine.voice.registerCommand('help', () => {
-      engine.voice.speak('Say go to chat, go to events, go to groups, go to settings, or read page.');
+      engine.voice.speak(
+        'Say go to chat, go to events, go to groups, go to settings, or read page.'
+      );
     });
     engine.voice.registerCommand('read page', () => {
       const mainContent = document.getElementById('main-content');
@@ -137,23 +148,35 @@ const AppContent: React.FC = () => {
 
   return (
     <Routes>
-      {/* Public auth routes */}
+      {/* OTP Auth Routes (public) */}
       <Route
-        path="/login"
+        path="/auth/phone"
         element={
           <PublicRoute>
-            <Login />
+            <PhoneEntry />
           </PublicRoute>
         }
       />
       <Route
-        path="/register"
+        path="/auth/profile"
         element={
           <PublicRoute>
-            <Register />
+            <ProfileSelect />
           </PublicRoute>
         }
       />
+      <Route
+        path="/auth/otp"
+        element={
+          <PublicRoute>
+            <OTPEntry />
+          </PublicRoute>
+        }
+      />
+
+      {/* Backward-compatible redirects from old auth routes */}
+      <Route path="/login" element={<Navigate to="/auth/phone" replace />} />
+      <Route path="/register" element={<Navigate to="/auth/phone" replace />} />
 
       {/* Onboarding Flow (Protected but doesn't require onboarded status check) */}
       <Route

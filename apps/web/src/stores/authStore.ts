@@ -19,6 +19,7 @@ interface AuthState {
   logout: () => void;
   loadMe: () => Promise<void>;
   clearError: () => void;
+  setUserAndToken: (user: User, token: string) => void;
 }
 
 export const useAuthStore = create<AuthState>()((set) => ({
@@ -36,7 +37,7 @@ export const useAuthStore = create<AuthState>()((set) => ({
       const { user, token } = response.data;
 
       localStorage.setItem('accessai_token', token);
-      
+
       // Initialize accessibility store immediately
       useAccessibilityStore.getState().initFromUser(user);
 
@@ -82,9 +83,9 @@ export const useAuthStore = create<AuthState>()((set) => ({
   logout: () => {
     // Call server logout in background (optional, handles session disposal)
     api.post('/api/auth/logout').catch(() => {});
-    
+
     localStorage.removeItem('accessai_token');
-    
+
     set({ user: null, token: null, error: null });
   },
 
@@ -104,5 +105,11 @@ export const useAuthStore = create<AuthState>()((set) => ({
       localStorage.removeItem('accessai_token');
       set({ user: null, token: null, isLoading: false });
     }
+  },
+
+  setUserAndToken: (user: User, token: string) => {
+    localStorage.setItem('accessai_token', token);
+    useAccessibilityStore.getState().initFromUser(user);
+    set({ user, token, isLoading: false, error: null });
   },
 }));

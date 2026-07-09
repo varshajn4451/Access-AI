@@ -30,7 +30,8 @@
     "node-cron": "^3.0.2",
     "redis": "^4.6.7",
     "socket.io": "^4.7.1",
-    "swagger-ui-express": "^5.0.0"
+    "swagger-ui-express": "^5.0.0",
+    "twilio": "^6.0.2"
   },
   "devDependencies": {
     "@types/bcrypt": "^5.0.0",

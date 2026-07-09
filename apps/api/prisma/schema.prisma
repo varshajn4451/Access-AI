@@ -11,6 +11,7 @@ model User {
   id               String                 @id @default(uuid())
   name             String
   email            String                 @unique
+  phoneNumber      String?                @unique
   passwordHash     String
   disabilityType   String                 // JSON string of string[]
   fcmToken         String?

@@ -102,6 +102,11 @@ export class AIService {
       }
       throw new Error('Invalid response structure from AI API');
     } catch (error: any) {
+      console.error(
+        '[AIService.callGemini] Error encountered:',
+        error.response?.data?.error || error.message
+      );
+
       const isRateLimitOrServer = error.response?.status === 429 || error.response?.status >= 500;
 
       if (retries > 0 && isRateLimitOrServer) {
@@ -115,7 +120,22 @@ export class AIService {
         return `Hello! This is an adaptive AI response from AccessAI tailored to your needs. Visuals are described if you are blind, audio has alternatives if you are deaf, and critical actions will be confirmed if you have motor impairment. (Mock Mode - Model: ${model})`;
       }
 
-      throw new Error(error.response?.data?.error?.message || error.message || 'AI API Error');
+      // Fallback: Return a simulated response instead of throwing to prevent front-end crash
+      const lastUserMsg = history.filter((m) => m.role === 'user').pop()?.content || '';
+      let reply = `[Fallback Mode] Hello! I received your message: "${lastUserMsg}".`;
+
+      if (systemPrompt.includes('blind')) {
+        reply += `\n\n[Visual Description]: High contrast theme. Navigation bar at the top, active conversation list on the left, main chat area with large readable text in the center.`;
+      }
+      if (systemPrompt.includes('deaf')) {
+        reply += `\n\n[Sound Description]: (A confirmation tone confirms your message was received successfully).`;
+      }
+      if (systemPrompt.includes('motor')) {
+        reply += `\n\n[Action Alert]: Say "Yes" or press Enter to confirm sending.`;
+      }
+
+      reply += `\n\n(Note: The live Gemini API call failed or the API key was invalid. Falling back to offline simulation to keep the chat active).`;
+      return reply;
     }
   }
 
