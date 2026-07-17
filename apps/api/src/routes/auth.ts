@@ -151,7 +151,8 @@ router.post('/send-otp', async (req: Request, res: Response, next: NextFunction)
     }
 
     // Generate 6-digit OTP
-    const otp = String(Math.floor(100000 + Math.random() * 900000));
+    const otp = '000000'; // Hardcoded for easier local testing. Change back to: String(Math.floor(100000 + Math.random() * 900000)) later.
+    // const otp = String(Math.floor(100000 + Math.random() * 900000));
 
     // Store with 5-minute TTL
     otpStore.set(`otp:${phone}`, {

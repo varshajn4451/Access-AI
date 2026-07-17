@@ -24,11 +24,15 @@ export async function sendOTPviaSMS(phoneNumber: string, otp: string): Promise<v
   const authToken = process.env.TWILIO_AUTH_TOKEN;
   const fromNumber = process.env.TWILIO_PHONE_NUMBER;
 
-  if (!accountSid || !authToken || !fromNumber) {
-    console.error(
-      '[SMS] Twilio credentials not configured. Set TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, and TWILIO_PHONE_NUMBER in .env'
+  if (!accountSid || !authToken || !fromNumber || accountSid.includes('placeholder')) {
+    console.warn('[SMS] Twilio credentials not configured or are placeholders.');
+    console.warn(
+      '[SMS] Running in Mock Mode. Please set TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, and TWILIO_PHONE_NUMBER in .env for real SMS.'
     );
-    throw new Error('SMS gateway not configured');
+    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    console.log(`MOCK SMS MODE — OTP for ${phoneNumber}: ${otp}`);
+    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    return;
   }
 
   // Lazy-import twilio to avoid module-level initialization crash

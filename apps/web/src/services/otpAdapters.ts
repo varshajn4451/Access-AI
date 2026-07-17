@@ -113,7 +113,11 @@ export const VoiceAdapter = {
 
 export const HapticAdapter = {
   isSupported(): boolean {
-    return typeof navigator !== 'undefined' && 'vibrate' in navigator;
+    return (
+      typeof window !== 'undefined' &&
+      typeof navigator !== 'undefined' &&
+      typeof navigator.vibrate === 'function'
+    );
   },
 
   /** Morse code vibration patterns for digits 0-9 (dot=100ms, dash=300ms, gap=100ms) */
@@ -133,7 +137,13 @@ export const HapticAdapter = {
   /** Vibrate a single digit in Morse code */
   vibrateDigit(digit: string): void {
     const pattern = this.MORSE_DIGITS[digit];
-    if (pattern && this.isSupported()) navigator.vibrate(pattern);
+    if (pattern && this.isSupported()) {
+      try {
+        navigator.vibrate(pattern);
+      } catch (e) {
+        // Ignore gracefully if browser blocks it
+      }
+    }
   },
 
   /** Vibrate entire OTP string digit by digit with 1.5s gap between digits */
@@ -156,7 +166,13 @@ export const HapticAdapter = {
 
   /** Trigger a named vibration pattern */
   trigger(name: 'success' | 'error' | 'otpReceived' | 'confirm' | 'digitInput'): void {
-    if (this.isSupported()) navigator.vibrate(this.patterns[name]);
+    if (this.isSupported()) {
+      try {
+        navigator.vibrate(this.patterns[name]);
+      } catch (err: unknown) {
+        console.debug('Vibration failed', err);
+      }
+    }
   },
 };
 
@@ -193,11 +209,19 @@ export const MorseInputAdapter = {
   },
 
   onTouchEnd(onDigitDecoded: (digit?: string) => void): void {
+    if (!this.pressStart) return;
+
     const duration = Date.now() - this.pressStart;
-    const symbol = duration < 300 ? '.' : '-';
+    this.pressStart = 0; // Prevent ghost triggers
+
+    // Ignore extremely short accidental taps (<40ms)
+    if (duration < 40) return;
+
+    // Adjust threshold for dot vs dash to be more forgiving (250ms)
+    const symbol = duration < 250 ? '.' : '-';
     this.currentSymbols.push(symbol);
 
-    // Reset gap timer — if no tap for 1000ms, decode current symbols as digit
+    // Reset gap timer — if no tap for 1200ms, decode current symbols as digit
     if (this.gapTimer) clearTimeout(this.gapTimer);
     this.gapTimer = setTimeout(() => {
       const morseStr = this.currentSymbols.join('');
@@ -206,14 +230,20 @@ export const MorseInputAdapter = {
         this.decodedDigits.push(digit);
         onDigitDecoded(digit);
         // Confirm each decoded digit with short vibration
-        if (HapticAdapter.isSupported()) navigator.vibrate(50);
+        if (HapticAdapter.isSupported()) {
+          try {
+            navigator.vibrate(50);
+          } catch (err: unknown) {
+            console.debug('Vibration failed', err);
+          }
+        }
       } else {
         onDigitDecoded(undefined);
         // Sensory feedback for failed decode
         if (HapticAdapter.isSupported()) HapticAdapter.trigger('error');
       }
       this.currentSymbols = [];
-    }, 1000);
+    }, 1200); // Give users a bit more time between taps
   },
 
   reset(): void {

@@ -102,7 +102,7 @@ export const ProfileSelect: React.FC = () => {
     navigate('/auth/phone');
   };
 
-  const renderCard = (profile: ProfileOption) => {
+  const renderCard = (profile: ProfileOption, isFullWidth: boolean = false) => {
     const isSelected = selectedProfile === profile.id;
     return (
       <button
@@ -112,7 +112,17 @@ export const ProfileSelect: React.FC = () => {
         onClick={() => handleSelect(profile.id)}
         aria-label={profile.ariaLabel}
         aria-pressed={isSelected}
-        style={{ position: 'relative' }}
+        style={{
+          position: 'relative',
+          ...(isFullWidth && {
+            flexDirection: 'row',
+            justifyContent: 'flex-start',
+            textAlign: 'left',
+            minHeight: '88px',
+            padding: '1rem 1.5rem',
+            gap: '1rem',
+          }),
+        }}
       >
         {isSelected && (
           <div className="check-badge" aria-hidden="true">
@@ -120,8 +130,19 @@ export const ProfileSelect: React.FC = () => {
           </div>
         )}
         <div className="card-icon">{profile.icon}</div>
-        <div className="card-title">{profile.title}</div>
-        <div className="card-desc">{profile.description}</div>
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: isFullWidth ? 'flex-start' : 'center',
+            flex: 1,
+          }}
+        >
+          <div className="card-title" style={{ marginBottom: '0.25rem' }}>
+            {profile.title}
+          </div>
+          <div className="card-desc">{profile.description}</div>
+        </div>
       </button>
     );
   };
@@ -195,7 +216,7 @@ export const ProfileSelect: React.FC = () => {
 
           {showAdvanced && (
             <div id="morse-option" style={{ gridColumn: '1 / -1' }}>
-              {renderCard(MORSE_PROFILE)}
+              {renderCard(MORSE_PROFILE, true)}
             </div>
           )}
         </div>

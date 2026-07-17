@@ -3,16 +3,16 @@
 @tailwind utilities;
 
 :root {
-  /* High contrast WCAG AAA colors (Default Dark Mode) */
-  --bg-primary: #000000;
-  --bg-secondary: #1a1a1a;
-  --text-primary: #ffffff;
-  --text-secondary: #cccccc;
+  /* High contrast WCAG AAA colors (Premium Dark Mode) */
+  --bg-primary: #09090b; /* Deep premium black/slate */
+  --bg-secondary: #18181b; /* Elevated surface */
+  --text-primary: #fafafa;
+  --text-secondary: #a1a1aa;
   --accent-primary: #00ff88; /* high visibility neon green */
-  --accent-secondary: #00ccff; /* high visibility neon blue */
-  --error: #ff4444;
-  --warning: #ffaa00;
-  --success: #00ff88;
+  --accent-secondary: #3b82f6; /* modern vibrant blue */
+  --error: #ef4444;
+  --warning: #f59e0b;
+  --success: #10b981;
 
   /* Font Scaling */
   --font-size-base: 1rem; /* 16px default */

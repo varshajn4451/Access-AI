@@ -11,8 +11,13 @@ try {
   const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
   let privateKey = process.env.FIREBASE_PRIVATE_KEY;
 
-  if (projectId && clientEmail && privateKey) {
-    privateKey = privateKey.replace(/\\n/g, '\n');
+  const isPlaceholder =
+    projectId?.includes('placeholder') ||
+    clientEmail?.includes('placeholder') ||
+    privateKey?.includes('placeholder');
+
+  if (projectId && clientEmail && privateKey && !isPlaceholder) {
+    privateKey = privateKey.replace(/\\n/g, '\n').replace(/"/g, ''); // Fix formatting issues
     firebaseApp = admin.initializeApp({
       credential: admin.credential.cert({
         projectId,
@@ -22,11 +27,14 @@ try {
     });
     console.log('Firebase Admin initialized successfully.');
   } else {
-    console.warn('Firebase configuration missing. Push notifications will run in Mock mode.');
+    console.warn('[INFO] Firebase credentials are missing or are placeholders in .env.');
+    console.warn(
+      '[INFO] Push notifications will run in Mock mode. To fix Firebase, provide real credentials.'
+    );
   }
 } catch (error: any) {
-  console.log(
-    `[INFO] Firebase not configured (${error.message || 'Unknown error'}). Push notifications will run in Mock mode.`
+  console.warn(
+    `[WARN] Firebase initialization failed (${error.message || 'Unknown error'}). Push notifications will run in Mock mode.`
   );
 }
 

@@ -44,6 +44,20 @@ app.use(globalRateLimiter);
 // 2. Body Parser
 app.use(express.json());
 
+// 2.5 Request Logging Middleware
+app.use((req, res, next) => {
+  const start = Date.now();
+  res.on('finish', () => {
+    const duration = Date.now() - start;
+    const status =
+      res.statusCode >= 400
+        ? `\x1b[31m${res.statusCode}\x1b[0m`
+        : `\x1b[32m${res.statusCode}\x1b[0m`;
+    console.log(`[API] ${req.method} ${req.originalUrl} - ${status} (${duration}ms)`);
+  });
+  next();
+});
+
 // 3. Root Endpoint
 app.get('/', (req, res) => {
   res.status(200).json({

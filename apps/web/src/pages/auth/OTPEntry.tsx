@@ -608,10 +608,12 @@ const MotorOTPInput: React.FC<{
 const MorseOTPInput: React.FC<{
   userEnteredOTP: string;
   onAppendDigit: (digit: string) => void;
+  onRemoveLastDigit: () => void;
   onClear: () => void;
-}> = ({ userEnteredOTP, onAppendDigit, onClear }) => {
+}> = ({ userEnteredOTP, onAppendDigit, onRemoveLastDigit, onClear }) => {
   const [showReference, setShowReference] = useState(false);
   const [currentSymbols, setCurrentSymbols] = useState('');
+  const [isTapping, setIsTapping] = useState(false);
 
   useEffect(() => {
     AccessibilityEngine.screenReader.announce(
@@ -625,12 +627,14 @@ const MorseOTPInput: React.FC<{
 
   const handleTouchStart = useCallback((e: React.TouchEvent | React.MouseEvent) => {
     e.preventDefault();
+    setIsTapping(true);
     MorseInputAdapter.onTouchStart();
   }, []);
 
   const handleTouchEnd = useCallback(
     (e: React.TouchEvent | React.MouseEvent) => {
       e.preventDefault();
+      setIsTapping(false);
       MorseInputAdapter.onTouchEnd((digit?: string) => {
         if (digit && userEnteredOTP.length < 6) {
           onAppendDigit(digit);
@@ -701,11 +705,20 @@ const MorseOTPInput: React.FC<{
         className="morse-zone"
         onMouseDown={handleTouchStart}
         onMouseUp={handleTouchEnd}
+        onMouseLeave={() => setIsTapping(false)}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
+        onTouchCancel={() => setIsTapping(false)}
         role="button"
         tabIndex={0}
         aria-label="Morse code input zone. Short tap for dot, long tap for dash. Wait 1 second between digits."
+        style={{
+          background: isTapping ? 'rgba(100, 255, 100, 0.15)' : 'rgba(255, 255, 255, 0.05)',
+          border: isTapping
+            ? '2px solid var(--accent-primary)'
+            : '2px dashed rgba(255, 255, 255, 0.2)',
+          transition: 'all 0.1s ease-out',
+        }}
       >
         <div className="morse-label">Tap to input Morse code</div>
         <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
@@ -716,33 +729,66 @@ const MorseOTPInput: React.FC<{
         </p>
       </div>
 
-      {/* Clear button */}
-      <button
-        type="button"
-        onClick={() => {
-          onClear();
-          MorseInputAdapter.reset();
-          setCurrentSymbols('');
-        }}
-        style={{
-          width: '100%',
-          minHeight: '72px',
-          borderRadius: '0.75rem',
-          background: 'rgba(255,68,68,0.08)',
-          border: '2px solid rgba(255,68,68,0.25)',
-          color: 'var(--error)',
-          fontWeight: 700,
-          fontSize: '0.8rem',
-          cursor: 'pointer',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: '0.375rem',
-        }}
-        aria-label="Clear all entered digits"
-      >
-        <X size={18} /> Clear all
-      </button>
+      {/* Actions row */}
+      <div style={{ display: 'flex', gap: '0.75rem', width: '100%' }}>
+        <button
+          type="button"
+          onClick={() => {
+            onRemoveLastDigit();
+            MorseInputAdapter.reset();
+            setCurrentSymbols('');
+          }}
+          disabled={userEnteredOTP.length === 0}
+          style={{
+            flex: 1,
+            minHeight: '72px',
+            borderRadius: '0.75rem',
+            background: 'rgba(255,255,255,0.08)',
+            border: '2px solid rgba(255,255,255,0.1)',
+            color: 'var(--text-primary)',
+            fontWeight: 700,
+            fontSize: '0.8rem',
+            cursor: userEnteredOTP.length === 0 ? 'not-allowed' : 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '0.375rem',
+            opacity: userEnteredOTP.length === 0 ? 0.5 : 1,
+          }}
+          aria-label="Remove last digit"
+        >
+          <Delete size={18} /> Remove last
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            onClear();
+            MorseInputAdapter.reset();
+            setCurrentSymbols('');
+          }}
+          disabled={userEnteredOTP.length === 0}
+          style={{
+            flex: 1,
+            minHeight: '72px',
+            borderRadius: '0.75rem',
+            background: 'rgba(255,68,68,0.08)',
+            border: '2px solid rgba(255,68,68,0.25)',
+            color: 'var(--error)',
+            fontWeight: 700,
+            fontSize: '0.8rem',
+            cursor: userEnteredOTP.length === 0 ? 'not-allowed' : 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '0.375rem',
+            opacity: userEnteredOTP.length === 0 ? 0.5 : 1,
+          }}
+          aria-label="Clear all entered digits"
+        >
+          <X size={18} /> Clear all
+        </button>
+      </div>
 
       {/* Morse reference card */}
       <button
@@ -966,6 +1012,7 @@ export const OTPEntry: React.FC = () => {
           <MorseOTPInput
             userEnteredOTP={userEnteredOTP}
             onAppendDigit={appendDigit}
+            onRemoveLastDigit={removeLastDigit}
             onClear={clearOTP}
           />
         )}

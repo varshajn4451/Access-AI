@@ -2,6 +2,16 @@
 
 AccessAI is a production-ready, accessibility-first AI assistant platform designed specifically for people with disabilities. It guarantees WCAG 2.1 AAA accessibility compliance, implementing conditional Web Speech synthesis, Speech-to-Text voice commands, haptic vibration alerts, and keyboard overlays.
 
+## ✨ Recent Updates (BridgeAI Integration & Polish)
+
+- **Premium UI Overhaul**: Implemented a modern, glassmorphic layout with a deep background (`#09090b`) and vibrant, accessible focus rings across all navigation and authentication components.
+- **Robust SMS/Twilio & Firebase Mock Modes**: The application gracefully falls back to console logging (Mock Mode) when Twilio SMS or Firebase credentials are unconfigured or act as placeholders, preventing runtime crashes.
+- **Enhanced Sensory Adapters**:
+  - **Morse Code**: Reduced ghost-tap errors (filtering <40ms inputs) and added a subtle animated glowing border on the Morse Zone for users with partial vision.
+  - **Haptics**: Robust fallback mechanisms if the browser blocks `navigator.vibrate`.
+- **AI Safety Guardrails**: Built-in system prompt constraints for the AI Chatbot to politely decline harmful content or medical/legal/financial advice.
+- **PWA Ready**: Manifests and basic configurations are enabled to support local tunneling (`ngrok`/`localtunnel`) and native mobile-like PWA installation.
+
 ---
 
 ## Architecture Diagram

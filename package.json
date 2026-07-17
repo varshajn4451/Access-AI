@@ -10,6 +10,7 @@
     "dev": "./dev.sh",
     "dev:api": "npm run dev --workspace=apps/api",
     "dev:web": "npm run dev --workspace=apps/web",
+    "tunnel:web": "npx ngrok http 3000",
     "build": "npm run build:api && npm run build:web",
     "build:api": "npm run build --workspace=apps/api",
     "build:web": "npm run build --workspace=apps/web",
@@ -19,6 +20,10 @@
     "db:seed": "npm run db:seed --workspace=apps/api",
     "test": "npm run test --workspaces --if-present",
     "lint": "eslint . --ext .ts,.tsx",
+    "lint:fix": "eslint . --ext .ts,.tsx --fix",
+    "lint:fix:errors": "eslint . --ext .ts,.tsx --fix --quiet",
+    "lint:fix:react": "eslint . --ext .tsx --fix",
+    "lint:fix:nowarn": "eslint . --ext .ts,.tsx --fix --quiet --no-warn-ignored",
     "lint:errors": "eslint . --ext .ts,.tsx --quiet",
     "format": "prettier --write .",
     "prepare": "husky"
