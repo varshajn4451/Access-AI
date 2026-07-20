@@ -22,6 +22,10 @@ export const MessageThread: React.FC = () => {
     }
   }, [messageCount, groupTyping.length]);
 
+  const getLatestMessages = () => {
+    return useGroupStore.getState().messages[activeGroupId!] || [];
+  };
+
   // Voice commands: "read last message" & "read all messages"
   useEffect(() => {
     if (!activeGroupId) return;
@@ -46,7 +50,7 @@ export const MessageThread: React.FC = () => {
       }
       const count = Math.min(5, msgs.length);
       const lastN = msgs.slice(-count);
-      
+
       let speechText = `Reading the last ${count} messages. `;
       lastN.forEach((msg, idx) => {
         speechText += `Message ${idx + 1} from ${msg.senderName || 'Someone'}: ${msg.content}. `;
@@ -60,10 +64,6 @@ export const MessageThread: React.FC = () => {
       engine.voice.commands.delete('read all messages');
     };
   }, [activeGroupId, messageCount]); // Re-register when messages list changes
-
-  const getLatestMessages = () => {
-    return useGroupStore.getState().messages[activeGroupId!] || [];
-  };
 
   return (
     <div className="flex-1 flex flex-col justify-between h-full overflow-hidden">
@@ -103,7 +103,7 @@ export const MessageThread: React.FC = () => {
             );
           })
         )}
-        
+
         {/* Typing indicator */}
         {groupTyping.length > 0 && (
           <div

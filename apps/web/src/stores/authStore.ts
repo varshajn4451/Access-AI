@@ -37,7 +37,7 @@ export const useAuthStore = create<AuthState>()((set) => ({
       const { user, token } = response.data;
 
       localStorage.setItem('accessai_token', token);
-      
+
       // Initialize accessibility store immediately
       useAccessibilityStore.getState().initFromUser(user);
 
@@ -83,9 +83,9 @@ export const useAuthStore = create<AuthState>()((set) => ({
   logout: () => {
     // Call server logout in background (optional, handles session disposal)
     api.post('/api/auth/logout').catch(() => {});
-    
+
     localStorage.removeItem('accessai_token');
-    
+
     set({ user: null, token: null, error: null });
   },
 

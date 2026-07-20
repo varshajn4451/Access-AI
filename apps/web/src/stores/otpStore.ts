@@ -15,14 +15,14 @@ interface OTPState {
   userName: string;
   isExistingUser: boolean;
   selectedProfile: AccessProfile | null;
-  userEnteredOTP: string;       // ONLY what the user typed/spoke — starts empty ''
+  userEnteredOTP: string; // ONLY what the user typed/spoke — starts empty ''
   isLoading: boolean;
   error: string | null;
-  isSpeakerSafe: boolean;       // user confirmed headphones (for blind)
-  resendCountdown: number;      // seconds until resend is allowed
-  expiryCountdown: number;      // seconds until OTP expires
-  attemptsLeft: number;         // remaining verification attempts from backend
-  otpExpiresAt: number | null;  // timestamp when OTP expires
+  isSpeakerSafe: boolean; // user confirmed headphones (for blind)
+  resendCountdown: number; // seconds until resend is allowed
+  expiryCountdown: number; // seconds until OTP expires
+  attemptsLeft: number; // remaining verification attempts from backend
+  otpExpiresAt: number | null; // timestamp when OTP expires
 
   // Actions
   setPhone: (phone: string) => void;
@@ -50,8 +50,14 @@ let resendInterval: ReturnType<typeof setInterval> | null = null;
 let expiryInterval: ReturnType<typeof setInterval> | null = null;
 
 const clearTimers = () => {
-  if (resendInterval) { clearInterval(resendInterval); resendInterval = null; }
-  if (expiryInterval) { clearInterval(expiryInterval); expiryInterval = null; }
+  if (resendInterval) {
+    clearInterval(resendInterval);
+    resendInterval = null;
+  }
+  if (expiryInterval) {
+    clearInterval(expiryInterval);
+    expiryInterval = null;
+  }
 };
 
 // ── Store ───────────────────────────────────────────────────────────
@@ -115,7 +121,7 @@ export const useOTPStore = create<OTPState>()((set, get) => ({
       set({
         isLoading: false,
         screen: 'otp',
-        userEnteredOTP: '',       // always starts empty
+        userEnteredOTP: '', // always starts empty
         otpExpiresAt: Date.now() + 300000,
         attemptsLeft: 5,
       });
@@ -198,7 +204,7 @@ export const useOTPStore = create<OTPState>()((set, get) => ({
       set({
         error: errorMsg,
         isLoading: false,
-        userEnteredOTP: '',      // clear for re-entry
+        userEnteredOTP: '', // clear for re-entry
         attemptsLeft: err.attemptsLeft ?? 5,
       });
       // Announce error for screen readers
@@ -251,7 +257,10 @@ export const useOTPStore = create<OTPState>()((set, get) => ({
     resendInterval = setInterval(() => {
       const current = get().resendCountdown;
       if (current <= 1) {
-        if (resendInterval) { clearInterval(resendInterval); resendInterval = null; }
+        if (resendInterval) {
+          clearInterval(resendInterval);
+          resendInterval = null;
+        }
         set({ resendCountdown: 0 });
       } else {
         set({ resendCountdown: current - 1 });
@@ -265,7 +274,10 @@ export const useOTPStore = create<OTPState>()((set, get) => ({
     expiryInterval = setInterval(() => {
       const current = get().expiryCountdown;
       if (current <= 1) {
-        if (expiryInterval) { clearInterval(expiryInterval); expiryInterval = null; }
+        if (expiryInterval) {
+          clearInterval(expiryInterval);
+          expiryInterval = null;
+        }
         set({
           expiryCountdown: 0,
           error: 'OTP expired. Request a new one.',

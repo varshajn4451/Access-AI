@@ -3,34 +3,73 @@
 @tailwind utilities;
 
 :root {
-  /* High contrast WCAG AAA colors (Default Dark Mode) */
-  --bg-primary: #000000;
-  --bg-secondary: #1A1A1A;
-  --text-primary: #FFFFFF;
-  --text-secondary: #CCCCCC;
-  --accent-primary: #00FF88;   /* high visibility neon green */
-  --accent-secondary: #00CCFF; /* high visibility neon blue */
-  --error: #FF4444;
-  --warning: #FFAA00;
-  --success: #00FF88;
+  /* High contrast WCAG AAA colors (Premium Dark Mode) */
+  --bg-primary: #09090b; /* Deep premium black/slate */
+  --bg-secondary: #18181b; /* Elevated surface */
+  --text-primary: #fafafa;
+  --text-secondary: #a1a1aa;
+  --accent-primary: #00ff88; /* high visibility neon green */
+  --accent-secondary: #3b82f6; /* modern vibrant blue */
+  --error: #ef4444;
+  --warning: #f59e0b;
+  --success: #10b981;
 
   /* Font Scaling */
   --font-size-base: 1rem; /* 16px default */
+}
+
+/* Light Theme */
+[data-theme='light'] {
+  --bg-primary: #f5f5f7;
+  --bg-secondary: #ffffff;
+  --text-primary: #111111;
+  --text-secondary: #555555;
+  --accent-primary: #007aff;
+  --accent-secondary: #5856d6;
+  --error: #ff3b30;
+  --warning: #ff9500;
+  --success: #34c759;
+}
+
+/* High Contrast (Yellow on Black) */
+[data-theme='high-contrast'] {
+  --bg-primary: #000000;
+  --bg-secondary: #000000;
+  --text-primary: #ffff00;
+  --text-secondary: #ffcc00;
+  --accent-primary: #00ffff;
+  --accent-secondary: #ff00ff;
+  --error: #ff0000;
+  --warning: #ff9900;
+  --success: #00ff00;
 }
 
 /* Body Base Styles */
 body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family:
+    'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
   font-size: var(--font-size-base);
   line-height: 1.6;
   min-height: 100vh;
 }
 
 /* Text Size Scalings */
-body.text-large {
-  --font-size-base: 1.25rem; /* 20px base */
+html.large-text {
+  font-size: 125%; /* Scales all rem units */
+}
+
+body.font-dyslexic {
+  font-family: 'Comic Sans MS', 'OpenDyslexic', 'Segoe UI', sans-serif !important;
+  letter-spacing: 0.05em;
+  word-spacing: 0.1em;
+  line-height: 1.8;
 }
 
 body.text-xlarge {

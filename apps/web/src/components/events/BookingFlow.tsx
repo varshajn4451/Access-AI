@@ -33,7 +33,7 @@ export const BookingFlow: React.FC<BookingFlowProps> = ({
       engine.screenReader.announce('Step 2 of 3: Set reminder settings', 'assertive');
     } else if (step === 3) {
       engine.screenReader.announce('Step 3 of 3: Booking confirmed', 'assertive');
-      
+
       // Success haptic pulse
       engine.haptic.trigger('success');
 
@@ -85,7 +85,6 @@ export const BookingFlow: React.FC<BookingFlowProps> = ({
   return (
     <Modal isOpen={isOpen} onClose={handleClose} title={`Booking Flow: ${event.title}`}>
       <div className="space-y-6 py-2" role="none">
-        
         {/* Step 1: Confirm Details */}
         {step === 1 && (
           <div className="space-y-4">
@@ -162,7 +161,7 @@ export const BookingFlow: React.FC<BookingFlowProps> = ({
             <div>
               <h4 className="text-xl font-bold text-white">Booking Confirmed!</h4>
               <p className="text-sm text-text-secondary mt-1">
-                You are registered for "{event.title}". Reminders are set.
+                You are registered for &quot;{event.title}&quot;. Reminders are set.
               </p>
             </div>
             <div className="pt-4">
@@ -172,7 +171,6 @@ export const BookingFlow: React.FC<BookingFlowProps> = ({
             </div>
           </div>
         )}
-
       </div>
     </Modal>
   );

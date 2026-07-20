@@ -2,16 +2,16 @@ import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { useAccessibility } from '../hooks/useAccessibility';
-import { 
-  MessageSquare, 
-  Calendar, 
-  Users, 
-  Keyboard, 
-  Mic, 
-  Sparkles, 
+import {
+  MessageSquare,
+  Calendar,
+  Users,
+  Keyboard,
+  Mic,
+  Sparkles,
   ArrowRight,
   Volume2,
-  Vibrate
+  Vibrate,
 } from 'lucide-react';
 
 export const Home: React.FC = () => {
@@ -21,7 +21,10 @@ export const Home: React.FC = () => {
 
   useEffect(() => {
     if (user) {
-      engine.screenReader.announce(`Welcome back to Access A I, ${user.name}. You are on the main dashboard console.`, 'polite');
+      engine.screenReader.announce(
+        `Welcome back to Access A I, ${user.name}. You are on the main dashboard console.`,
+        'polite'
+      );
     }
   }, [user]);
 
@@ -45,7 +48,8 @@ export const Home: React.FC = () => {
             Welcome, {user.name}!
           </h1>
           <p className="text-sm text-text-secondary max-w-xl">
-            AccessAI has customized your environment to provide optimal digital accessibility. Select a console module below to begin.
+            AccessAI has customized your environment to provide optimal digital accessibility.
+            Select a console module below to begin.
           </p>
         </div>
 
@@ -81,11 +85,10 @@ export const Home: React.FC = () => {
 
       {/* Main Apps Navigation */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        
         {/* Chat Module */}
         <button
           onClick={() => navigateTo('/chat')}
-          className="bg-bg-secondary border border-neutral-850 hover:border-accent-primary p-6 rounded-2xl text-left transition-all duration-300 group relative flex flex-col justify-between h-56 w-full"
+          className="bg-bg-secondary border border-neutral-850 hover:border-accent-primary p-6 rounded-2xl text-left transition-all duration-300 group relative flex flex-col justify-between h-full w-full"
           aria-label="Access A I chat panel"
         >
           <div className="space-y-4">
@@ -96,18 +99,20 @@ export const Home: React.FC = () => {
               Adaptive AI Assistant
             </h2>
             <p className="text-xs text-text-secondary leading-relaxed">
-              Experience conversational support automatically tuned to respond appropriately to your configuration.
+              Experience conversational support automatically tuned to respond appropriately to your
+              configuration.
             </p>
           </div>
           <span className="text-xs font-bold text-accent-primary flex items-center gap-1 mt-4">
-            Open Chat <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+            Open Chat{' '}
+            <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
           </span>
         </button>
 
         {/* Events Module */}
         <button
           onClick={() => navigateTo('/events')}
-          className="bg-bg-secondary border border-neutral-850 hover:border-accent-secondary p-6 rounded-2xl text-left transition-all duration-300 group relative flex flex-col justify-between h-56 w-full"
+          className="bg-bg-secondary border border-neutral-850 hover:border-accent-secondary p-6 rounded-2xl text-left transition-all duration-300 group relative flex flex-col justify-between h-full w-full"
           aria-label="Access A I events booking"
         >
           <div className="space-y-4">
@@ -118,18 +123,20 @@ export const Home: React.FC = () => {
               Inclusive Events Hub
             </h2>
             <p className="text-xs text-text-secondary leading-relaxed">
-              Discover and book community events filtered by accessibility features. Set custom smart reminders.
+              Discover and book community events filtered by accessibility features. Set custom
+              smart reminders.
             </p>
           </div>
           <span className="text-xs font-bold text-accent-secondary flex items-center gap-1 mt-4">
-            Browse Events <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+            Browse Events{' '}
+            <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
           </span>
         </button>
 
         {/* Groups Module */}
         <button
           onClick={() => navigateTo('/groups')}
-          className="bg-bg-secondary border border-neutral-850 hover:border-accent-primary p-6 rounded-2xl text-left transition-all duration-300 group relative flex flex-col justify-between h-56 w-full"
+          className="bg-bg-secondary border border-neutral-850 hover:border-accent-primary p-6 rounded-2xl text-left transition-all duration-300 group relative flex flex-col justify-between h-full w-full"
           aria-label="Access A I group messaging"
         >
           <div className="space-y-4">
@@ -140,19 +147,19 @@ export const Home: React.FC = () => {
               Interactive Group Channels
             </h2>
             <p className="text-xs text-text-secondary leading-relaxed">
-              Chat with friends and teammates. Support includes unique haptic pulse patterns per group.
+              Chat with friends and teammates. Support includes unique haptic pulse patterns per
+              group.
             </p>
           </div>
           <span className="text-xs font-bold text-accent-primary flex items-center gap-1 mt-4">
-            Open Channels <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+            Open Channels{' '}
+            <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
           </span>
         </button>
-
       </div>
 
       {/* Shortcuts and Speech Controls cheat sheet */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
-        
         {/* Keyboard Hotkeys */}
         <div className="bg-bg-secondary border border-neutral-850 p-6 rounded-xl space-y-4">
           <h3 className="text-lg font-bold text-white flex items-center gap-2 pb-2 border-b border-neutral-900">
@@ -184,11 +191,15 @@ export const Home: React.FC = () => {
             <Mic size={18} className="text-accent-secondary" /> Voice Navigation Commands
           </h3>
           <p className="text-xs text-text-secondary leading-relaxed">
-            If hands-free control is active, you can trigger navigation using voice recognition command sequences:
+            If hands-free control is active, you can trigger navigation using voice recognition
+            command sequences:
           </p>
           <div className="grid grid-cols-1 gap-2.5">
             {[
-              { phrase: '"Go to chat"', desc: 'Navigate immediately to chatbot conversation window.' },
+              {
+                phrase: '"Go to chat"',
+                desc: 'Navigate immediately to chatbot conversation window.',
+              },
               { phrase: '"Go to events"', desc: 'Open event listing search dashboard.' },
               { phrase: '"Go to groups"', desc: 'Switch interface over to group channels.' },
               { phrase: '"Go to settings"', desc: 'Open system settings control console.' },
@@ -202,9 +213,7 @@ export const Home: React.FC = () => {
             ))}
           </div>
         </div>
-
       </div>
-
     </div>
   );
 };

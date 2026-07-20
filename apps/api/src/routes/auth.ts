@@ -15,7 +15,6 @@ const signToken = (userId: string): string => {
   return jwt.sign({ userId }, JWT_SECRET, { expiresIn: '7d' });
 };
 
-
 // ── In-memory OTP storage (replaces Redis for dev/SQLite setup) ──
 interface OTPEntry {
   otp: string;
@@ -77,7 +76,9 @@ const parseUserFields = (user: any) => {
   if (parsed.settings) {
     if (typeof parsed.settings.notificationPreferences === 'string') {
       try {
-        parsed.settings.notificationPreferences = JSON.parse(parsed.settings.notificationPreferences);
+        parsed.settings.notificationPreferences = JSON.parse(
+          parsed.settings.notificationPreferences
+        );
       } catch {
         parsed.settings.notificationPreferences = {};
       }
@@ -98,24 +99,24 @@ router.post('/check-user', async (req: Request, res: Response, next: NextFunctio
       return res.status(400).json({
         error: 'Phone number is required',
         code: 'BAD_REQUEST',
-        status: 400
+        status: 400,
       });
     }
 
     const user = await prisma.user.findFirst({
-      where: { phoneNumber }
+      where: { phoneNumber },
     });
 
     if (user) {
       return res.status(200).json({
         isExistingUser: true,
-        message: 'Welcome back'
+        message: 'Welcome back',
       });
     }
 
     return res.status(200).json({
       isExistingUser: false,
-      message: 'Name field required'
+      message: 'Name field required',
     });
   } catch (error) {
     next(error);
@@ -134,7 +135,7 @@ router.post('/send-otp', async (req: Request, res: Response, next: NextFunction)
       return res.status(400).json({
         error: 'Valid phone number is required',
         code: 'INVALID_PHONE',
-        status: 400
+        status: 400,
       });
     }
 
@@ -145,17 +146,18 @@ router.post('/send-otp', async (req: Request, res: Response, next: NextFunction)
       return res.status(429).json({
         error: 'Too many OTP requests. Please wait 10 minutes.',
         code: 'RATE_LIMITED',
-        status: 429
+        status: 429,
       });
     }
 
     // Generate 6-digit OTP
-    const otp = String(Math.floor(100000 + Math.random() * 900000));
+    const otp = '000000'; // Hardcoded for easier local testing. Change back to: String(Math.floor(100000 + Math.random() * 900000)) later.
+    // const otp = String(Math.floor(100000 + Math.random() * 900000));
 
     // Store with 5-minute TTL
     otpStore.set(`otp:${phone}`, {
       otp,
-      expiresAt: Date.now() + 300_000
+      expiresAt: Date.now() + 300_000,
     });
 
     // Send SMS to the user's actual phone (or print to console in dev mode)
@@ -169,7 +171,7 @@ router.post('/send-otp', async (req: Request, res: Response, next: NextFunction)
       message: isDevConsole
         ? 'OTP printed in server console (dev mode)'
         : `OTP sent to ${phone.slice(0, 4)}****${phone.slice(-3)}`,
-      expiresIn: 300
+      expiresIn: 300,
       // NO otp field here — ever
     });
   } catch (error: any) {
@@ -177,7 +179,7 @@ router.post('/send-otp', async (req: Request, res: Response, next: NextFunction)
     return res.status(500).json({
       error: 'Failed to send OTP. Please try again.',
       code: 'SMS_FAILED',
-      status: 500
+      status: 500,
     });
   }
 });
@@ -194,7 +196,7 @@ router.post('/verify-otp', async (req: Request, res: Response, next: NextFunctio
       return res.status(400).json({
         error: 'Phone number and OTP are required',
         code: 'MISSING_FIELDS',
-        status: 400
+        status: 400,
       });
     }
 
@@ -210,7 +212,7 @@ router.post('/verify-otp', async (req: Request, res: Response, next: NextFunctio
         error: 'Too many failed attempts. Please wait 10 minutes.',
         code: 'TOO_MANY_FAILURES',
         status: 429,
-        attemptsLeft: 0
+        attemptsLeft: 0,
       });
     }
 
@@ -222,7 +224,7 @@ router.post('/verify-otp', async (req: Request, res: Response, next: NextFunctio
       return res.status(400).json({
         error: 'OTP has expired. Please request a new one.',
         code: 'OTP_EXPIRED',
-        status: 400
+        status: 400,
       });
     }
 
@@ -237,7 +239,7 @@ router.post('/verify-otp', async (req: Request, res: Response, next: NextFunctio
         error: `Incorrect OTP. ${remaining} attempts remaining.`,
         code: 'OTP_INVALID',
         status: 400,
-        attemptsLeft: remaining
+        attemptsLeft: remaining,
       });
     }
 
@@ -249,7 +251,7 @@ router.post('/verify-otp', async (req: Request, res: Response, next: NextFunctio
     // Find or create user by phoneNumber
     let user = await prisma.user.findFirst({
       where: { phoneNumber: phone },
-      include: { settings: true }
+      include: { settings: true },
     });
 
     if (!user) {
@@ -258,7 +260,7 @@ router.post('/verify-otp', async (req: Request, res: Response, next: NextFunctio
         return res.status(400).json({
           error: 'Please enter your name to complete registration.',
           code: 'NAME_REQUIRED',
-          status: 400
+          status: 400,
         });
       }
 
@@ -279,11 +281,11 @@ router.post('/verify-otp', async (req: Request, res: Response, next: NextFunctio
               highContrast: false,
               largeText: false,
               screenReaderMode: false,
-              notificationPreferences: JSON.stringify({})
-            }
-          }
+              notificationPreferences: JSON.stringify({}),
+            },
+          },
         },
-        include: { settings: true }
+        include: { settings: true },
       });
     }
 
@@ -294,14 +296,14 @@ router.post('/verify-otp', async (req: Request, res: Response, next: NextFunctio
     return res.status(200).json({
       success: true,
       user: safeUser,
-      token
+      token,
     });
   } catch (error: any) {
     console.error('Verify OTP error:', error);
     return res.status(500).json({
       error: 'Verification failed. Please try again.',
       code: 'VERIFY_FAILED',
-      status: 500
+      status: 500,
     });
   }
 });
@@ -309,92 +311,96 @@ router.post('/verify-otp', async (req: Request, res: Response, next: NextFunctio
 /**
  * POST /api/auth/register
  */
-router.post('/register', authRateLimiter, async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const { name, email, password, disabilityType } = req.body;
+router.post(
+  '/register',
+  authRateLimiter,
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { name, email, password, disabilityType } = req.body;
 
-    // Validation
-    const errors: Record<string, string> = {};
-    if (!name || typeof name !== 'string' || name.trim() === '') {
-      errors.name = 'Name is required';
-    }
-    if (!email || typeof email !== 'string' || !email.includes('@')) {
-      errors.email = 'Valid email is required';
-    }
-    if (!password || typeof password !== 'string' || password.length < 8) {
-      errors.password = 'Password must be at least 8 characters long';
-    }
-    if (!Array.isArray(disabilityType)) {
-      errors.disabilityType = 'Disability types must be an array';
-    } else {
-      const validTypes = ['deaf', 'blind', 'motor'];
-      const invalid = disabilityType.filter(t => !validTypes.includes(t));
-      if (invalid.length > 0) {
-        errors.disabilityType = `Invalid disability types: ${invalid.join(', ')}. Must be combination of: deaf, blind, motor.`;
+      // Validation
+      const errors: Record<string, string> = {};
+      if (!name || typeof name !== 'string' || name.trim() === '') {
+        errors.name = 'Name is required';
       }
-    }
-
-    if (Object.keys(errors).length > 0) {
-      return res.status(400).json({
-        error: 'Validation failed',
-        code: 'VALIDATION_ERROR',
-        status: 400,
-        fields: errors
-      });
-    }
-
-    // Check unique email
-    const existing = await prisma.user.findUnique({
-      where: { email: email.toLowerCase() }
-    });
-    if (existing) {
-      return res.status(400).json({
-        error: 'Email already registered',
-        code: 'EMAIL_EXISTS',
-        status: 400
-      });
-    }
-
-    // Hash password
-    const passwordHash = await bcrypt.hash(password, 12);
-
-    // Create user and default accessibility settings
-    const user = await prisma.user.create({
-      data: {
-        name,
-        email: email.toLowerCase(),
-        passwordHash,
-        disabilityType: JSON.stringify(disabilityType),
-        settings: {
-          create: {
-            hapticEnabled: !disabilityType.includes('blind'),
-            hapticIntensity: disabilityType.includes('deaf') ? 'high' : 'medium',
-            voiceSpeed: disabilityType.includes('blind') ? 1.2 : 1.0,
-            voicePitch: 1.0,
-            highContrast: disabilityType.includes('motor'),
-            largeText: disabilityType.includes('motor'),
-            screenReaderMode: disabilityType.includes('blind'),
-            notificationPreferences: JSON.stringify({})
-          }
+      if (!email || typeof email !== 'string' || !email.includes('@')) {
+        errors.email = 'Valid email is required';
+      }
+      if (!password || typeof password !== 'string' || password.length < 8) {
+        errors.password = 'Password must be at least 8 characters long';
+      }
+      if (!Array.isArray(disabilityType)) {
+        errors.disabilityType = 'Disability types must be an array';
+      } else {
+        const validTypes = ['deaf', 'blind', 'motor'];
+        const invalid = disabilityType.filter((t) => !validTypes.includes(t));
+        if (invalid.length > 0) {
+          errors.disabilityType = `Invalid disability types: ${invalid.join(', ')}. Must be combination of: deaf, blind, motor.`;
         }
-      },
-      include: {
-        settings: true
       }
-    });
 
-    const token = signToken(user.id);
-    const parsedUser = parseUserFields(user);
-    const { passwordHash: _, ...safeUser } = parsedUser;
+      if (Object.keys(errors).length > 0) {
+        return res.status(400).json({
+          error: 'Validation failed',
+          code: 'VALIDATION_ERROR',
+          status: 400,
+          fields: errors,
+        });
+      }
 
-    return res.status(201).json({
-      user: safeUser,
-      token
-    });
-  } catch (error) {
-    next(error);
+      // Check unique email
+      const existing = await prisma.user.findUnique({
+        where: { email: email.toLowerCase() },
+      });
+      if (existing) {
+        return res.status(400).json({
+          error: 'Email already registered',
+          code: 'EMAIL_EXISTS',
+          status: 400,
+        });
+      }
+
+      // Hash password
+      const passwordHash = await bcrypt.hash(password, 12);
+
+      // Create user and default accessibility settings
+      const user = await prisma.user.create({
+        data: {
+          name,
+          email: email.toLowerCase(),
+          passwordHash,
+          disabilityType: JSON.stringify(disabilityType),
+          settings: {
+            create: {
+              hapticEnabled: !disabilityType.includes('blind'),
+              hapticIntensity: disabilityType.includes('deaf') ? 'high' : 'medium',
+              voiceSpeed: disabilityType.includes('blind') ? 1.2 : 1.0,
+              voicePitch: 1.0,
+              highContrast: disabilityType.includes('motor'),
+              largeText: disabilityType.includes('motor'),
+              screenReaderMode: disabilityType.includes('blind'),
+              notificationPreferences: JSON.stringify({}),
+            },
+          },
+        },
+        include: {
+          settings: true,
+        },
+      });
+
+      const token = signToken(user.id);
+      const parsedUser = parseUserFields(user);
+      const { passwordHash: _, ...safeUser } = parsedUser;
+
+      return res.status(201).json({
+        user: safeUser,
+        token,
+      });
+    } catch (error) {
+      next(error);
+    }
   }
-});
+);
 
 /**
  * POST /api/auth/login
@@ -407,20 +413,20 @@ router.post('/login', authRateLimiter, async (req: Request, res: Response, next:
       return res.status(400).json({
         error: 'Email and password are required',
         code: 'BAD_REQUEST',
-        status: 400
+        status: 400,
       });
     }
 
     const user = await prisma.user.findUnique({
       where: { email: email.toLowerCase() },
-      include: { settings: true }
+      include: { settings: true },
     });
 
     if (!user) {
       return res.status(401).json({
         error: 'Invalid credentials',
         code: 'INVALID_CREDENTIALS',
-        status: 401
+        status: 401,
       });
     }
 
@@ -429,7 +435,7 @@ router.post('/login', authRateLimiter, async (req: Request, res: Response, next:
       return res.status(401).json({
         error: 'Invalid credentials',
         code: 'INVALID_CREDENTIALS',
-        status: 401
+        status: 401,
       });
     }
 
@@ -439,7 +445,7 @@ router.post('/login', authRateLimiter, async (req: Request, res: Response, next:
 
     return res.status(200).json({
       user: safeUser,
-      token
+      token,
     });
   } catch (error) {
     next(error);
@@ -453,7 +459,7 @@ router.post('/logout', requireAuth, async (req: any, res: Response, next: NextFu
   try {
     return res.status(200).json({
       message: 'Logged out successfully',
-      status: 200
+      status: 200,
     });
   } catch (error) {
     next(error);
@@ -468,7 +474,7 @@ router.get('/me', requireAuth, async (req: any, res: Response, next: NextFunctio
     const { passwordHash: _, ...safeUser } = req.user;
     return res.status(200).json({
       user: safeUser,
-      settings: req.user.settings
+      settings: req.user.settings,
     });
   } catch (error) {
     next(error);

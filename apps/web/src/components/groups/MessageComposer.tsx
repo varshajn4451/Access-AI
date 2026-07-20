@@ -18,7 +18,7 @@ export const MessageComposer = ({
 }: MessageComposerProps) => {
   const [content, setContent] = useState('');
   const { engine } = useAccessibility();
-  
+
   const inputId = useId();
   const hintId = useId();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -38,7 +38,7 @@ export const MessageComposer = ({
 
     onSend(content);
     setContent('');
-    
+
     requestAnimationFrame(() => {
       textareaRef.current?.focus();
     });
@@ -46,7 +46,7 @@ export const MessageComposer = ({
 
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setContent(e.target.value);
-    
+
     // Notify room that user is typing
     onTyping(true);
 
@@ -85,7 +85,7 @@ export const MessageComposer = ({
         }
       }
     });
-    
+
     return () => {
       engine.voice.commands.delete('send message ');
     };
@@ -93,7 +93,7 @@ export const MessageComposer = ({
 
   const handleVoiceSend = (text: string) => {
     if (!text.trim() || disabled) return;
-    
+
     onSend(text);
     setContent('');
     engine.haptic.trigger('buttonPress');
@@ -106,7 +106,6 @@ export const MessageComposer = ({
   return (
     <div className="flex flex-col gap-1.5 bg-bg-secondary p-4 rounded-xl border border-neutral-850">
       <div className="flex items-end gap-3">
-        
         {/* Input Field */}
         <div className="flex-1">
           <label htmlFor={inputId} className="text-sm font-semibold text-text-primary block mb-1">
@@ -144,11 +143,11 @@ export const MessageComposer = ({
         >
           <Send size={18} />
         </button>
-
       </div>
 
       <span id={hintId} className="text-xs text-text-secondary pl-1">
-        Press Alt+V to toggle microphone. Say "send message [content]" or "clear" to control hands-free.
+        Press Alt+V to toggle microphone. Say &quot;send message [content]&quot; or
+        &quot;clear&quot; to control hands-free.
       </span>
     </div>
   );

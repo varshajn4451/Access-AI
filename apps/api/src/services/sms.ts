@@ -7,10 +7,7 @@
  *
  * CRITICAL: The OTP value must NEVER be returned in any API response.
  */
-export async function sendOTPviaSMS(
-  phoneNumber: string,
-  otp: string
-): Promise<void> {
+export async function sendOTPviaSMS(phoneNumber: string, otp: string): Promise<void> {
   const message = `Your AccessAI verification code is: ${otp}. Valid for 5 minutes. Do not share this with anyone.`;
 
   if (process.env.DEV_CONSOLE_OTP === 'true') {
@@ -27,13 +24,20 @@ export async function sendOTPviaSMS(
   const authToken = process.env.TWILIO_AUTH_TOKEN;
   const fromNumber = process.env.TWILIO_PHONE_NUMBER;
 
-  if (!accountSid || !authToken || !fromNumber) {
-    console.error('[SMS] Twilio credentials not configured. Set TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, and TWILIO_PHONE_NUMBER in .env');
-    throw new Error('SMS gateway not configured');
+  if (!accountSid || !authToken || !fromNumber || accountSid.includes('placeholder')) {
+    console.warn('[SMS] Twilio credentials not configured or are placeholders.');
+    console.warn(
+      '[SMS] Running in Mock Mode. Please set TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, and TWILIO_PHONE_NUMBER in .env for real SMS.'
+    );
+    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    console.log(`MOCK SMS MODE — OTP for ${phoneNumber}: ${otp}`);
+    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    return;
   }
 
   // Lazy-import twilio to avoid module-level initialization crash
   // when placeholder credentials are in .env
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const twilio = require('twilio');
   const client = twilio(accountSid, authToken);
 

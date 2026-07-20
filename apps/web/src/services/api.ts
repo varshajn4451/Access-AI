@@ -1,7 +1,11 @@
 import axios from 'axios';
 
 let baseApiUrl = (import.meta as any).env.VITE_API_URL || 'http://localhost:3001';
-if (typeof window !== 'undefined' && window.location.hostname && window.location.hostname !== 'localhost') {
+if (
+  typeof window !== 'undefined' &&
+  window.location.hostname &&
+  window.location.hostname !== 'localhost'
+) {
   baseApiUrl = baseApiUrl.replace('localhost', window.location.hostname);
 }
 
@@ -30,6 +34,14 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    if (error.response?.status === 401) {
+      // Clear token and force logout on 401 Unauthorized
+      localStorage.removeItem('accessai_token');
+      if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+        window.location.href = '/login';
+      }
+    }
+
     const errorResponse = error.response?.data || {
       error: 'Network connection failed. Please verify your connection.',
       code: 'NETWORK_ERROR',

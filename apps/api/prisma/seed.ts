@@ -36,10 +36,10 @@ async function main() {
           highContrast: false,
           largeText: false,
           screenReaderMode: false,
-          notificationPreferences: JSON.stringify({})
-        }
-      }
-    }
+          notificationPreferences: JSON.stringify({}),
+        },
+      },
+    },
   });
 
   // 2. Meera Sharma (Motor)
@@ -59,10 +59,10 @@ async function main() {
           highContrast: true,
           largeText: true,
           screenReaderMode: false,
-          notificationPreferences: JSON.stringify({})
-        }
-      }
-    }
+          notificationPreferences: JSON.stringify({}),
+        },
+      },
+    },
   });
 
   // 3. Rajan Iyer (Blind)
@@ -82,15 +82,15 @@ async function main() {
           highContrast: false,
           largeText: false,
           screenReaderMode: true,
-          notificationPreferences: JSON.stringify({})
-        }
-      }
-    }
+          notificationPreferences: JSON.stringify({}),
+        },
+      },
+    },
   });
 
   console.log('Seeding events (1-2 weeks in future)...');
   const now = new Date();
-  
+
   const addDays = (date: Date, days: number) => {
     const result = new Date(date);
     result.setDate(result.getDate() + days);
@@ -100,23 +100,29 @@ async function main() {
   await prisma.event.create({
     data: {
       title: 'Yoga for Wellbeing',
-      description: 'An inclusive wellness and yoga flow session adapted for all body types and abilities.',
+      description:
+        'An inclusive wellness and yoga flow session adapted for all body types and abilities.',
       datetime: addDays(now, 8),
       location: 'Community Center & Online',
       category: 'health',
-      accessibilityFeatures: JSON.stringify(['wheelchair_accessible', 'audio_description'])
-    }
+      accessibilityFeatures: JSON.stringify(['wheelchair_accessible', 'audio_description']),
+    },
   });
 
   await prisma.event.create({
     data: {
       title: 'Tech Accessibility Summit',
-      description: 'Annual gathering of accessibility champions, discussing web standards and modern assistive engineering.',
+      description:
+        'Annual gathering of accessibility champions, discussing web standards and modern assistive engineering.',
       datetime: addDays(now, 10),
       location: 'Grand Ballroom & Zoom',
       category: 'education',
-      accessibilityFeatures: JSON.stringify(['sign_language', 'wheelchair_accessible', 'audio_description'])
-    }
+      accessibilityFeatures: JSON.stringify([
+        'sign_language',
+        'wheelchair_accessible',
+        'audio_description',
+      ]),
+    },
   });
 
   await prisma.event.create({
@@ -126,30 +132,32 @@ async function main() {
       datetime: addDays(now, 12),
       location: 'Creative Arts Studio',
       category: 'social',
-      accessibilityFeatures: JSON.stringify(['wheelchair_accessible'])
-    }
+      accessibilityFeatures: JSON.stringify(['wheelchair_accessible']),
+    },
   });
 
   await prisma.event.create({
     data: {
       title: 'Music & Movement Session',
-      description: 'Feel the rhythm through custom low-frequency subwoofers and visual choreography cues.',
+      description:
+        'Feel the rhythm through custom low-frequency subwoofers and visual choreography cues.',
       datetime: addDays(now, 14),
       location: 'Acoustic Labs Studio B',
       category: 'social',
-      accessibilityFeatures: JSON.stringify(['sign_language', 'wheelchair_accessible'])
-    }
+      accessibilityFeatures: JSON.stringify(['sign_language', 'wheelchair_accessible']),
+    },
   });
 
   await prisma.event.create({
     data: {
       title: 'Career Guidance Webinar',
-      description: 'Interactive panel of professionals offering career mentorship for adaptive workspace setups.',
+      description:
+        'Interactive panel of professionals offering career mentorship for adaptive workspace setups.',
       datetime: addDays(now, 7),
       location: 'Virtual Webinar Room',
       category: 'education',
-      accessibilityFeatures: JSON.stringify(['sign_language', 'audio_description'])
-    }
+      accessibilityFeatures: JSON.stringify(['sign_language', 'audio_description']),
+    },
   });
 
   console.log('Seeding groups...');
@@ -164,10 +172,10 @@ async function main() {
         create: [
           { userId: arun.id, role: 'admin' },
           { userId: meera.id, role: 'member' },
-          { userId: rajan.id, role: 'member' }
-        ]
-      }
-    }
+          { userId: rajan.id, role: 'member' },
+        ],
+      },
+    },
   });
 
   // Work Updates: Arun, Meera, Rajan
@@ -181,10 +189,10 @@ async function main() {
         create: [
           { userId: meera.id, role: 'admin' },
           { userId: arun.id, role: 'member' },
-          { userId: rajan.id, role: 'member' }
-        ]
-      }
-    }
+          { userId: rajan.id, role: 'member' },
+        ],
+      },
+    },
   });
 
   console.log('Seeding messages...');
@@ -196,8 +204,8 @@ async function main() {
       content: 'Hello everyone! Glad we got this chat set up.',
       messageType: 'text',
       readBy: JSON.stringify([]),
-      sentAt: new Date(Date.now() - 1000 * 60 * 60 * 2) // 2 hours ago
-    }
+      sentAt: new Date(Date.now() - 1000 * 60 * 60 * 2), // 2 hours ago
+    },
   });
   await prisma.message.create({
     data: {
@@ -206,8 +214,8 @@ async function main() {
       content: 'Hey Arun! System is super smooth. Dictating this message using voice.',
       messageType: 'text',
       readBy: JSON.stringify([]),
-      sentAt: new Date(Date.now() - 1000 * 60 * 60 * 1.5) // 1.5 hours ago
-    }
+      sentAt: new Date(Date.now() - 1000 * 60 * 60 * 1.5), // 1.5 hours ago
+    },
   });
   await prisma.message.create({
     data: {
@@ -216,8 +224,8 @@ async function main() {
       content: 'Hi both, screen reader read those back beautifully. Vibration alerts feel great.',
       messageType: 'text',
       readBy: JSON.stringify([]),
-      sentAt: new Date(Date.now() - 1000 * 60 * 60 * 1) // 1 hour ago
-    }
+      sentAt: new Date(Date.now() - 1000 * 60 * 60 * 1), // 1 hour ago
+    },
   });
 
   // Work Updates Messages
@@ -228,8 +236,8 @@ async function main() {
       content: 'Reminder that we have the Tech Summit coming up next week.',
       messageType: 'text',
       readBy: JSON.stringify([]),
-      sentAt: new Date(Date.now() - 1000 * 60 * 120)
-    }
+      sentAt: new Date(Date.now() - 1000 * 60 * 120),
+    },
   });
   await prisma.message.create({
     data: {
@@ -238,8 +246,8 @@ async function main() {
       content: 'Got it. I will register and request a sign-language interpreter spot.',
       messageType: 'text',
       readBy: JSON.stringify([]),
-      sentAt: new Date(Date.now() - 1000 * 60 * 90)
-    }
+      sentAt: new Date(Date.now() - 1000 * 60 * 90),
+    },
   });
   await prisma.message.create({
     data: {
@@ -248,8 +256,8 @@ async function main() {
       content: 'I already booked my slot. Accessible features look very promising.',
       messageType: 'text',
       readBy: JSON.stringify([]),
-      sentAt: new Date(Date.now() - 1000 * 60 * 30)
-    }
+      sentAt: new Date(Date.now() - 1000 * 60 * 30),
+    },
   });
 
   console.log('Database seeded successfully!');

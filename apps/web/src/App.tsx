@@ -19,7 +19,13 @@ import ProfileSelect from './pages/auth/ProfileSelect';
 import OTPEntry from './pages/auth/OTPEntry';
 
 // Protected Route Guard
-const ProtectedRoute = ({ children, requireOnboarded = true }: { children: React.ReactNode; requireOnboarded?: boolean }) => {
+const ProtectedRoute = ({
+  children,
+  requireOnboarded = true,
+}: {
+  children: React.ReactNode;
+  requireOnboarded?: boolean;
+}) => {
   const { token, user } = useAuthStore();
 
   if (!token) {
@@ -126,7 +132,9 @@ const AppContent: React.FC = () => {
       navigate(-1);
     });
     engine.voice.registerCommand('help', () => {
-      engine.voice.speak('Say go to chat, go to events, go to groups, go to settings, or read page.');
+      engine.voice.speak(
+        'Say go to chat, go to events, go to groups, go to settings, or read page.'
+      );
     });
     engine.voice.registerCommand('read page', () => {
       const mainContent = document.getElementById('main-content');

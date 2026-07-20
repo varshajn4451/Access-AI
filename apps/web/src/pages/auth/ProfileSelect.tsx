@@ -4,8 +4,17 @@ import { useOTPStore, AccessProfile } from '../../stores/otpStore';
 import { HapticAdapter } from '../../services/otpAdapters';
 import { AccessibilityEngine } from '../../services/accessibility';
 import {
-  Eye, Mic, Smartphone, Hand, CircleDot,
-  ChevronDown, ChevronUp, Check, ArrowLeft, ArrowRight, Loader2
+  Eye,
+  Mic,
+  Smartphone,
+  Hand,
+  CircleDot,
+  ChevronDown,
+  ChevronUp,
+  Check,
+  ArrowLeft,
+  ArrowRight,
+  Loader2,
 } from 'lucide-react';
 import '../../styles/auth.css';
 
@@ -58,10 +67,7 @@ const MORSE_PROFILE: ProfileOption = {
 
 export const ProfileSelect: React.FC = () => {
   const navigate = useNavigate();
-  const {
-    selectedProfile, selectProfile, sendOTP,
-    isLoading, error, goBack
-  } = useOTPStore();
+  const { selectedProfile, selectProfile, sendOTP, isLoading, error, goBack } = useOTPStore();
 
   const [showAdvanced, setShowAdvanced] = useState(false);
 
@@ -96,7 +102,7 @@ export const ProfileSelect: React.FC = () => {
     navigate('/auth/phone');
   };
 
-  const renderCard = (profile: ProfileOption) => {
+  const renderCard = (profile: ProfileOption, isFullWidth: boolean = false) => {
     const isSelected = selectedProfile === profile.id;
     return (
       <button
@@ -106,7 +112,17 @@ export const ProfileSelect: React.FC = () => {
         onClick={() => handleSelect(profile.id)}
         aria-label={profile.ariaLabel}
         aria-pressed={isSelected}
-        style={{ position: 'relative' }}
+        style={{
+          position: 'relative',
+          ...(isFullWidth && {
+            flexDirection: 'row',
+            justifyContent: 'flex-start',
+            textAlign: 'left',
+            minHeight: '88px',
+            padding: '1rem 1.5rem',
+            gap: '1rem',
+          }),
+        }}
       >
         {isSelected && (
           <div className="check-badge" aria-hidden="true">
@@ -114,15 +130,28 @@ export const ProfileSelect: React.FC = () => {
           </div>
         )}
         <div className="card-icon">{profile.icon}</div>
-        <div className="card-title">{profile.title}</div>
-        <div className="card-desc">{profile.description}</div>
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: isFullWidth ? 'flex-start' : 'center',
+            flex: 1,
+          }}
+        >
+          <div className="card-title" style={{ marginBottom: '0.25rem' }}>
+            {profile.title}
+          </div>
+          <div className="card-desc">{profile.description}</div>
+        </div>
       </button>
     );
   };
 
   return (
     <div className="auth-container">
-      <a href="#auth-main" className="skip-link">Skip to main content</a>
+      <a href="#auth-main" className="skip-link">
+        Skip to main content
+      </a>
 
       <div className="auth-card" id="auth-main" role="main" style={{ maxWidth: '520px' }}>
         {/* Back button */}
@@ -151,7 +180,14 @@ export const ProfileSelect: React.FC = () => {
 
         {/* Heading */}
         <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
-          <h2 style={{ fontSize: '1.375rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.25rem' }}>
+          <h2
+            style={{
+              fontSize: '1.375rem',
+              fontWeight: 700,
+              color: 'var(--text-primary)',
+              marginBottom: '0.25rem',
+            }}
+          >
             How would you like to receive your OTP?
           </h2>
           <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -180,7 +216,7 @@ export const ProfileSelect: React.FC = () => {
 
           {showAdvanced && (
             <div id="morse-option" style={{ gridColumn: '1 / -1' }}>
-              {renderCard(MORSE_PROFILE)}
+              {renderCard(MORSE_PROFILE, true)}
             </div>
           )}
         </div>
@@ -201,9 +237,8 @@ export const ProfileSelect: React.FC = () => {
             minHeight: '56px',
             width: '100%',
             borderRadius: '0.75rem',
-            background: selectedProfile && !isLoading
-              ? 'var(--accent-primary)'
-              : 'rgba(255,255,255,0.08)',
+            background:
+              selectedProfile && !isLoading ? 'var(--accent-primary)' : 'rgba(255,255,255,0.08)',
             color: selectedProfile && !isLoading ? '#000' : 'var(--text-secondary)',
             fontWeight: 700,
             fontSize: '1rem',
@@ -221,7 +256,11 @@ export const ProfileSelect: React.FC = () => {
         >
           {isLoading ? (
             <>
-              <Loader2 size={20} style={{ animation: 'spin 1s linear infinite' }} aria-label="Loading" />
+              <Loader2
+                size={20}
+                style={{ animation: 'spin 1s linear infinite' }}
+                aria-label="Loading"
+              />
               Sending OTP...
             </>
           ) : (

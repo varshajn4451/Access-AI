@@ -3,10 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useOTPStore } from '../../stores/otpStore';
 import { VoiceAdapter, HapticAdapter, MorseInputAdapter } from '../../services/otpAdapters';
 import { AccessibilityEngine } from '../../services/accessibility';
-import {
-  ArrowLeft, Loader2, Mic, RotateCcw, Check,
-  Headphones, Delete, X
-} from 'lucide-react';
+import { ArrowLeft, Loader2, Mic, RotateCcw, Check, Headphones, Delete, X } from 'lucide-react';
 import '../../styles/auth.css';
 
 // ── Helper: format seconds as M:SS ──
@@ -37,6 +34,7 @@ const StandardOTPInput: React.FC<{
     if (firstEmpty < 6 && inputRefs.current[firstEmpty]) {
       inputRefs.current[firstEmpty]?.focus();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Keep focus synced with current digit count
@@ -76,12 +74,14 @@ const StandardOTPInput: React.FC<{
 
   return (
     <div>
-      <p style={{
-        textAlign: 'center',
-        color: 'var(--text-secondary)',
-        fontSize: '0.85rem',
-        marginBottom: '0.5rem'
-      }}>
+      <p
+        style={{
+          textAlign: 'center',
+          color: 'var(--text-secondary)',
+          fontSize: '0.85rem',
+          marginBottom: '0.5rem',
+        }}
+      >
         Check your SMS messages and enter the code below
       </p>
 
@@ -90,7 +90,9 @@ const StandardOTPInput: React.FC<{
         {Array.from({ length: 6 }).map((_, i) => (
           <input
             key={i}
-            ref={(el) => { inputRefs.current[i] = el; }}
+            ref={(el) => {
+              inputRefs.current[i] = el;
+            }}
             type="text"
             inputMode="numeric"
             maxLength={1}
@@ -122,7 +124,14 @@ const BlindOTPInput: React.FC<{
   onSetFullOTP: (otp: string) => void;
   onClear: () => void;
   onConfirmSpeaker: () => void;
-}> = ({ userEnteredOTP, isSpeakerSafe, onAppendDigit, onSetFullOTP, onClear, onConfirmSpeaker }) => {
+}> = ({
+  userEnteredOTP,
+  isSpeakerSafe,
+  onAppendDigit,
+  onSetFullOTP,
+  onClear,
+  onConfirmSpeaker,
+}) => {
   const [isListening, setIsListening] = useState(false);
   const [showHeadphoneModal, setShowHeadphoneModal] = useState(!isSpeakerSafe);
   const [showTypingFallback, setShowTypingFallback] = useState(false);
@@ -134,7 +143,7 @@ const BlindOTPInput: React.FC<{
   useEffect(() => {
     if (isSpeakerSafe || !showHeadphoneModal) {
       AccessibilityEngine.screenReader.announce(
-        'We have sent a 6-digit code to your phone via SMS. Please check your phone\'s SMS messages. Then tap the microphone button and speak your code.',
+        "We have sent a 6-digit code to your phone via SMS. Please check your phone's SMS messages. Then tap the microphone button and speak your code.",
         'polite'
       );
     }
@@ -155,7 +164,10 @@ const BlindOTPInput: React.FC<{
 
     setIsListening(true);
     setVoiceConfirmStep(false);
-    AccessibilityEngine.screenReader.announce('Listening for your 6-digit code. Speak now.', 'assertive');
+    AccessibilityEngine.screenReader.announce(
+      'Listening for your 6-digit code. Speak now.',
+      'assertive'
+    );
 
     cleanupRef.current = VoiceAdapter.listenForDigits(
       (digits) => {
@@ -180,9 +192,17 @@ const BlindOTPInput: React.FC<{
   // Headphone safety modal
   if (showHeadphoneModal && !isSpeakerSafe) {
     return (
-      <div className="headphone-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="headphone-title">
+      <div
+        className="headphone-modal-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="headphone-title"
+      >
         <div className="headphone-modal">
-          <Headphones size={40} style={{ color: 'var(--accent-secondary)', margin: '0 auto 1rem' }} />
+          <Headphones
+            size={40}
+            style={{ color: 'var(--accent-secondary)', margin: '0 auto 1rem' }}
+          />
           <h3 id="headphone-title">Are you using headphones?</h3>
           <p>For your security, are you using headphones or earphones?</p>
           <div className="btn-group">
@@ -226,7 +246,7 @@ const BlindOTPInput: React.FC<{
                 cursor: 'pointer',
               }}
             >
-              No, I'll type it instead
+              {"No, I'll type it instead"}
             </button>
           </div>
         </div>
@@ -245,7 +265,9 @@ const BlindOTPInput: React.FC<{
           {Array.from({ length: 6 }).map((_, i) => (
             <input
               key={i}
-              ref={(el) => { inputRefs.current[i] = el; }}
+              ref={(el) => {
+                inputRefs.current[i] = el;
+              }}
               type="text"
               inputMode="numeric"
               maxLength={1}
@@ -271,7 +293,9 @@ const BlindOTPInput: React.FC<{
         </div>
         <button
           type="button"
-          onClick={() => { setShowTypingFallback(false); }}
+          onClick={() => {
+            setShowTypingFallback(false);
+          }}
           style={{
             background: 'none',
             border: '1px solid rgba(255,255,255,0.12)',
@@ -293,8 +317,8 @@ const BlindOTPInput: React.FC<{
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}>
       <p style={{ textAlign: 'center', color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
-        Check your phone's SMS messages for the 6-digit code.
-        Then tap the microphone and speak your code.
+        {"Check your phone's SMS messages for the 6-digit code."}
+        {' Then tap the microphone and speak your code.'}
       </p>
 
       {/* Voice input button */}
@@ -316,18 +340,31 @@ const BlindOTPInput: React.FC<{
         }}
         aria-live="polite"
       >
-        {isListening ? 'Listening... speak your 6-digit code now' : 'Tap and speak your 6-digit code'}
+        {isListening
+          ? 'Listening... speak your 6-digit code now'
+          : 'Tap and speak your 6-digit code'}
       </p>
 
       {/* Show what was heard + confirmation */}
       {voiceConfirmStep && userEnteredOTP && (
         <div className="voice-result" style={{ width: '100%' }}>
-          <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '0.5rem', textAlign: 'center' }}>
+          <p
+            style={{
+              fontSize: '0.8rem',
+              color: 'var(--text-secondary)',
+              marginBottom: '0.5rem',
+              textAlign: 'center',
+            }}
+          >
             Is this correct?
           </p>
           <div className="otp-digit-row" style={{ justifyContent: 'center' }}>
             {userEnteredOTP.split('').map((d, i) => (
-              <div key={i} className="otp-digit-box filled" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div
+                key={i}
+                className="otp-digit-box filled"
+                style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+              >
                 {d}
               </div>
             ))}
@@ -356,7 +393,10 @@ const BlindOTPInput: React.FC<{
               onClick={() => {
                 onClear();
                 setVoiceConfirmStep(false);
-                AccessibilityEngine.screenReader.announce('Cleared. Tap the microphone to try again.', 'polite');
+                AccessibilityEngine.screenReader.announce(
+                  'Cleared. Tap the microphone to try again.',
+                  'polite'
+                );
               }}
               style={{
                 flex: 1,
@@ -380,7 +420,13 @@ const BlindOTPInput: React.FC<{
       {/* Non-confirm display of digits */}
       {!voiceConfirmStep && userEnteredOTP && (
         <div className="voice-result" style={{ width: '100%' }}>
-          <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '0.375rem' }}>
+          <p
+            style={{
+              fontSize: '0.75rem',
+              color: 'var(--text-secondary)',
+              marginBottom: '0.375rem',
+            }}
+          >
             I heard:
           </p>
           <div className="heard-text">{userEnteredOTP.split('').join(' ')}</div>
@@ -439,7 +485,10 @@ const MotorOTPInput: React.FC<{
     }
 
     setIsListening(true);
-    AccessibilityEngine.screenReader.announce('Listening for your 6-digit code. Speak now.', 'assertive');
+    AccessibilityEngine.screenReader.announce(
+      'Listening for your 6-digit code. Speak now.',
+      'assertive'
+    );
 
     cleanupRef.current = VoiceAdapter.listenForDigits(
       (digits) => {
@@ -460,11 +509,13 @@ const MotorOTPInput: React.FC<{
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-      <p style={{
-        textAlign: 'center',
-        color: 'var(--text-secondary)',
-        fontSize: '0.85rem',
-      }}>
+      <p
+        style={{
+          textAlign: 'center',
+          color: 'var(--text-secondary)',
+          fontSize: '0.85rem',
+        }}
+      >
         Check your SMS for the code. Speak it or use the keypad below.
       </p>
 
@@ -493,7 +544,10 @@ const MotorOTPInput: React.FC<{
           <Mic size={24} />
         </button>
       </div>
-      <p style={{ textAlign: 'center', fontSize: '0.7rem', color: 'var(--text-secondary)' }} aria-live="polite">
+      <p
+        style={{ textAlign: 'center', fontSize: '0.7rem', color: 'var(--text-secondary)' }}
+        aria-live="polite"
+      >
         {isListening ? 'Listening...' : 'Or use the keypad below'}
       </p>
 
@@ -554,10 +608,12 @@ const MotorOTPInput: React.FC<{
 const MorseOTPInput: React.FC<{
   userEnteredOTP: string;
   onAppendDigit: (digit: string) => void;
+  onRemoveLastDigit: () => void;
   onClear: () => void;
-}> = ({ userEnteredOTP, onAppendDigit, onClear }) => {
+}> = ({ userEnteredOTP, onAppendDigit, onRemoveLastDigit, onClear }) => {
   const [showReference, setShowReference] = useState(false);
   const [currentSymbols, setCurrentSymbols] = useState('');
+  const [isTapping, setIsTapping] = useState(false);
 
   useEffect(() => {
     AccessibilityEngine.screenReader.announce(
@@ -571,31 +627,45 @@ const MorseOTPInput: React.FC<{
 
   const handleTouchStart = useCallback((e: React.TouchEvent | React.MouseEvent) => {
     e.preventDefault();
+    setIsTapping(true);
     MorseInputAdapter.onTouchStart();
   }, []);
 
-  const handleTouchEnd = useCallback((e: React.TouchEvent | React.MouseEvent) => {
-    e.preventDefault();
-    MorseInputAdapter.onTouchEnd((digit: string) => {
-      if (userEnteredOTP.length < 6) {
-        onAppendDigit(digit);
-      }
-      setCurrentSymbols('');
-    });
-    // Update visual feedback for current symbols
-    setCurrentSymbols(MorseInputAdapter.currentSymbols.join(''));
-  }, [userEnteredOTP, onAppendDigit]);
+  const handleTouchEnd = useCallback(
+    (e: React.TouchEvent | React.MouseEvent) => {
+      e.preventDefault();
+      setIsTapping(false);
+      MorseInputAdapter.onTouchEnd((digit?: string) => {
+        if (digit && userEnteredOTP.length < 6) {
+          onAppendDigit(digit);
+        }
+        setCurrentSymbols('');
+      });
+      // Update visual feedback for current symbols
+      setCurrentSymbols(MorseInputAdapter.currentSymbols.join(''));
+    },
+    [userEnteredOTP, onAppendDigit]
+  );
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-      <div style={{
-        textAlign: 'center',
-        padding: '1rem',
-        background: 'rgba(255,255,255,0.04)',
-        borderRadius: '0.75rem',
-        border: '1px solid rgba(255,255,255,0.1)',
-      }}>
-        <p style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
+      <div
+        style={{
+          textAlign: 'center',
+          padding: '1rem',
+          background: 'rgba(255,255,255,0.04)',
+          borderRadius: '0.75rem',
+          border: '1px solid rgba(255,255,255,0.1)',
+        }}
+      >
+        <p
+          style={{
+            fontSize: '1rem',
+            fontWeight: 700,
+            color: 'var(--text-primary)',
+            marginBottom: '0.5rem',
+          }}
+        >
           YOUR OTP WAS SENT AS AN SMS TO YOUR PHONE
         </p>
         <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
@@ -617,7 +687,15 @@ const MorseOTPInput: React.FC<{
 
       {/* Current Morse input */}
       {currentSymbols && (
-        <p style={{ textAlign: 'center', fontSize: '1.25rem', letterSpacing: '0.25em', color: 'var(--accent-secondary)', fontFamily: 'monospace' }}>
+        <p
+          style={{
+            textAlign: 'center',
+            fontSize: '1.25rem',
+            letterSpacing: '0.25em',
+            color: 'var(--accent-secondary)',
+            fontFamily: 'monospace',
+          }}
+        >
           {currentSymbols}
         </p>
       )}
@@ -627,11 +705,20 @@ const MorseOTPInput: React.FC<{
         className="morse-zone"
         onMouseDown={handleTouchStart}
         onMouseUp={handleTouchEnd}
+        onMouseLeave={() => setIsTapping(false)}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
+        onTouchCancel={() => setIsTapping(false)}
         role="button"
         tabIndex={0}
         aria-label="Morse code input zone. Short tap for dot, long tap for dash. Wait 1 second between digits."
+        style={{
+          background: isTapping ? 'rgba(100, 255, 100, 0.15)' : 'rgba(255, 255, 255, 0.05)',
+          border: isTapping
+            ? '2px solid var(--accent-primary)'
+            : '2px dashed rgba(255, 255, 255, 0.2)',
+          transition: 'all 0.1s ease-out',
+        }}
       >
         <div className="morse-label">Tap to input Morse code</div>
         <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
@@ -642,33 +729,66 @@ const MorseOTPInput: React.FC<{
         </p>
       </div>
 
-      {/* Clear button */}
-      <button
-        type="button"
-        onClick={() => {
-          onClear();
-          MorseInputAdapter.reset();
-          setCurrentSymbols('');
-        }}
-        style={{
-          width: '100%',
-          minHeight: '72px',
-          borderRadius: '0.75rem',
-          background: 'rgba(255,68,68,0.08)',
-          border: '2px solid rgba(255,68,68,0.25)',
-          color: 'var(--error)',
-          fontWeight: 700,
-          fontSize: '0.8rem',
-          cursor: 'pointer',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: '0.375rem',
-        }}
-        aria-label="Clear all entered digits"
-      >
-        <X size={18} /> Clear all
-      </button>
+      {/* Actions row */}
+      <div style={{ display: 'flex', gap: '0.75rem', width: '100%' }}>
+        <button
+          type="button"
+          onClick={() => {
+            onRemoveLastDigit();
+            MorseInputAdapter.reset();
+            setCurrentSymbols('');
+          }}
+          disabled={userEnteredOTP.length === 0}
+          style={{
+            flex: 1,
+            minHeight: '72px',
+            borderRadius: '0.75rem',
+            background: 'rgba(255,255,255,0.08)',
+            border: '2px solid rgba(255,255,255,0.1)',
+            color: 'var(--text-primary)',
+            fontWeight: 700,
+            fontSize: '0.8rem',
+            cursor: userEnteredOTP.length === 0 ? 'not-allowed' : 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '0.375rem',
+            opacity: userEnteredOTP.length === 0 ? 0.5 : 1,
+          }}
+          aria-label="Remove last digit"
+        >
+          <Delete size={18} /> Remove last
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            onClear();
+            MorseInputAdapter.reset();
+            setCurrentSymbols('');
+          }}
+          disabled={userEnteredOTP.length === 0}
+          style={{
+            flex: 1,
+            minHeight: '72px',
+            borderRadius: '0.75rem',
+            background: 'rgba(255,68,68,0.08)',
+            border: '2px solid rgba(255,68,68,0.25)',
+            color: 'var(--error)',
+            fontWeight: 700,
+            fontSize: '0.8rem',
+            cursor: userEnteredOTP.length === 0 ? 'not-allowed' : 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '0.375rem',
+            opacity: userEnteredOTP.length === 0 ? 0.5 : 1,
+          }}
+          aria-label="Clear all entered digits"
+        >
+          <X size={18} /> Clear all
+        </button>
+      </div>
 
       {/* Morse reference card */}
       <button
@@ -691,8 +811,11 @@ const MorseOTPInput: React.FC<{
 
       {showReference && (
         <div className="morse-reference">
-          0: ─────&nbsp;&nbsp; 1: ·────&nbsp;&nbsp; 2: ··───&nbsp;&nbsp; 3: ···──&nbsp;&nbsp; 4: ····─<br />
-          5: ·····&nbsp;&nbsp; 6: ─····&nbsp;&nbsp; 7: ──···&nbsp;&nbsp; 8: ───··&nbsp;&nbsp; 9: ────·
+          0: ─────&nbsp;&nbsp; 1: ·────&nbsp;&nbsp; 2: ··───&nbsp;&nbsp; 3: ···──&nbsp;&nbsp; 4:
+          ····─
+          <br />
+          5: ·····&nbsp;&nbsp; 6: ─····&nbsp;&nbsp; 7: ──···&nbsp;&nbsp; 8: ───··&nbsp;&nbsp; 9:
+          ────·
         </div>
       )}
     </div>
@@ -706,12 +829,25 @@ const MorseOTPInput: React.FC<{
 export const OTPEntry: React.FC = () => {
   const navigate = useNavigate();
   const {
-    phoneNumber, selectedProfile, userEnteredOTP,
-    isSpeakerSafe, isLoading, error,
-    resendCountdown, expiryCountdown, attemptsLeft,
-    appendDigit, removeLastDigit, setFullOTP, clearOTP,
-    verifyOTP, confirmSpeakerSafe,
-    sendOTP, goBack, selectProfile, userName, setUserName,
+    phoneNumber,
+    selectedProfile,
+    userEnteredOTP,
+    isSpeakerSafe,
+    isLoading,
+    error,
+    resendCountdown,
+    expiryCountdown,
+    attemptsLeft,
+    appendDigit,
+    removeLastDigit,
+    setFullOTP,
+    clearOTP,
+    verifyOTP,
+    confirmSpeakerSafe,
+    sendOTP,
+    goBack,
+    userName,
+    setUserName,
     isExistingUser,
   } = useOTPStore();
 
@@ -719,6 +855,7 @@ export const OTPEntry: React.FC = () => {
   const [effectiveProfile, setEffectiveProfile] = useState(selectedProfile);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setEffectiveProfile(selectedProfile);
     AccessibilityEngine.screenReader.announce(
       'OTP entry screen. Enter your 6-digit verification code.',
@@ -728,18 +865,16 @@ export const OTPEntry: React.FC = () => {
 
   // NO auto-deliver useEffect — removed entirely
 
-  const handleSwitchToDeaf = () => {
-    setEffectiveProfile('deaf');
-    selectProfile('deaf');
-  };
-
   const handleVerify = async () => {
     if (userEnteredOTP.length !== 6) return;
 
     // Check if name is needed for new user
     if (!isExistingUser && !userName.trim()) {
       setShowNameInput(true);
-      AccessibilityEngine.screenReader.announce('Please enter your name to create your account.', 'polite');
+      AccessibilityEngine.screenReader.announce(
+        'Please enter your name to create your account.',
+        'polite'
+      );
       return;
     }
 
@@ -766,13 +901,16 @@ export const OTPEntry: React.FC = () => {
   };
 
   // Mask phone display
-  const maskedPhone = phoneNumber.length > 4
-    ? phoneNumber.slice(0, -4).replace(/./g, '•') + phoneNumber.slice(-4)
-    : phoneNumber;
+  const maskedPhone =
+    phoneNumber.length > 4
+      ? phoneNumber.slice(0, -4).replace(/./g, '•') + phoneNumber.slice(-4)
+      : phoneNumber;
 
   return (
     <div className="auth-container">
-      <a href="#auth-main" className="skip-link">Skip to main content</a>
+      <a href="#auth-main" className="skip-link">
+        Skip to main content
+      </a>
 
       <div className="auth-card" id="auth-main" role="main" style={{ maxWidth: '520px' }}>
         {/* Back button */}
@@ -801,7 +939,14 @@ export const OTPEntry: React.FC = () => {
 
         {/* Heading */}
         <div style={{ textAlign: 'center', marginBottom: '1.25rem' }}>
-          <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.25rem' }}>
+          <h2
+            style={{
+              fontSize: '1.25rem',
+              fontWeight: 700,
+              color: 'var(--text-primary)',
+              marginBottom: '0.25rem',
+            }}
+          >
             Enter your verification code
           </h2>
           <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -823,7 +968,10 @@ export const OTPEntry: React.FC = () => {
             </p>
           )}
           {expiryCountdown === 0 && (
-            <p style={{ fontSize: '0.75rem', color: 'var(--error)', marginTop: '0.375rem' }} role="alert">
+            <p
+              style={{ fontSize: '0.75rem', color: 'var(--error)', marginTop: '0.375rem' }}
+              role="alert"
+            >
               Code expired. Request a new one.
             </p>
           )}
@@ -864,13 +1012,17 @@ export const OTPEntry: React.FC = () => {
           <MorseOTPInput
             userEnteredOTP={userEnteredOTP}
             onAppendDigit={appendDigit}
+            onRemoveLastDigit={removeLastDigit}
             onClear={clearOTP}
           />
         )}
 
         {/* Name input for new users */}
         {showNameInput && (
-          <div className="name-slide-enter" style={{ marginTop: '1rem', display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
+          <div
+            className="name-slide-enter"
+            style={{ marginTop: '1rem', display: 'flex', flexDirection: 'column', gap: '0.375rem' }}
+          >
             <label
               htmlFor="otp-name-input"
               style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-primary)' }}
@@ -922,9 +1074,10 @@ export const OTPEntry: React.FC = () => {
             minHeight: '56px',
             width: '100%',
             borderRadius: '0.75rem',
-            background: userEnteredOTP.length === 6 && !isLoading
-              ? 'var(--accent-primary)'
-              : 'rgba(255,255,255,0.08)',
+            background:
+              userEnteredOTP.length === 6 && !isLoading
+                ? 'var(--accent-primary)'
+                : 'rgba(255,255,255,0.08)',
             color: userEnteredOTP.length === 6 && !isLoading ? '#000' : 'var(--text-secondary)',
             fontWeight: 700,
             fontSize: '1rem',
@@ -942,7 +1095,11 @@ export const OTPEntry: React.FC = () => {
         >
           {isLoading ? (
             <>
-              <Loader2 size={20} style={{ animation: 'spin 1s linear infinite' }} aria-label="Verifying" />
+              <Loader2
+                size={20}
+                style={{ animation: 'spin 1s linear infinite' }}
+                aria-label="Verifying"
+              />
               Verifying...
             </>
           ) : (
@@ -960,7 +1117,9 @@ export const OTPEntry: React.FC = () => {
             className="resend-link"
             onClick={handleResend}
             disabled={resendCountdown > 0}
-            aria-label={resendCountdown > 0 ? `Resend available in ${resendCountdown} seconds` : 'Resend OTP'}
+            aria-label={
+              resendCountdown > 0 ? `Resend available in ${resendCountdown} seconds` : 'Resend OTP'
+            }
           >
             {resendCountdown > 0
               ? `Resend in ${resendCountdown}s...`

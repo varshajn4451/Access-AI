@@ -9,9 +9,14 @@ import '../../styles/auth.css';
 export const PhoneEntry: React.FC = () => {
   const navigate = useNavigate();
   const {
-    phoneNumber, setPhone, userName, setUserName,
-    checkUser, goToProfileSelect,
-    isLoading, error
+    phoneNumber,
+    setPhone,
+    userName,
+    setUserName,
+    checkUser,
+    goToProfileSelect,
+    isLoading,
+    error,
   } = useOTPStore();
 
   const [isListening, setIsListening] = useState(false);
@@ -53,13 +58,19 @@ export const PhoneEntry: React.FC = () => {
 
     setIsListening(true);
     setLocalError(null);
-    AccessibilityEngine.screenReader.announce('Listening for your phone number. Speak now.', 'assertive');
+    AccessibilityEngine.screenReader.announce(
+      'Listening for your phone number. Speak now.',
+      'assertive'
+    );
 
     cleanupRef.current = VoiceAdapter.listenForDigits(
       (digits) => {
         setPhone(digits);
         setIsListening(false);
-        AccessibilityEngine.screenReader.announce(`Detected number: ${digits.split('').join(' ')}`, 'polite');
+        AccessibilityEngine.screenReader.announce(
+          `Detected number: ${digits.split('').join(' ')}`,
+          'polite'
+        );
         HapticAdapter.trigger('confirm');
         phoneInputRef.current?.focus();
       },
@@ -106,7 +117,9 @@ export const PhoneEntry: React.FC = () => {
 
   return (
     <div className="auth-container">
-      <a href="#auth-main" className="skip-link">Skip to main content</a>
+      <a href="#auth-main" className="skip-link">
+        Skip to main content
+      </a>
 
       <div className="auth-card" id="auth-main" role="main">
         {/* Logo */}
@@ -117,15 +130,25 @@ export const PhoneEntry: React.FC = () => {
 
         {/* Heading */}
         <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
-          <h2 style={{ fontSize: '1.375rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.25rem' }}>
+          <h2
+            style={{
+              fontSize: '1.375rem',
+              fontWeight: 700,
+              color: 'var(--text-primary)',
+              marginBottom: '0.25rem',
+            }}
+          >
             Enter your phone number
           </h2>
           <p id="phone-hint" style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-            We'll send you a one-time code to verify
+            {"We'll send you a one-time code to verify"}
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <form
+          onSubmit={handleSubmit}
+          style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}
+        >
           {/* Phone Input */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
             <label
@@ -163,7 +186,9 @@ export const PhoneEntry: React.FC = () => {
                   paddingRight: '1rem',
                   borderRadius: '0.75rem',
                   background: 'rgba(255,255,255,0.04)',
-                  border: displayError ? '2px solid var(--error)' : '2px solid rgba(255,255,255,0.1)',
+                  border: displayError
+                    ? '2px solid var(--error)'
+                    : '2px solid rgba(255,255,255,0.1)',
                   color: 'var(--text-primary)',
                   fontSize: '1.1rem',
                   fontWeight: 600,
@@ -175,7 +200,9 @@ export const PhoneEntry: React.FC = () => {
                   e.target.style.borderColor = 'var(--accent-primary)';
                 }}
                 onBlur={(e) => {
-                  e.target.style.borderColor = displayError ? 'var(--error)' : 'rgba(255,255,255,0.1)';
+                  e.target.style.borderColor = displayError
+                    ? 'var(--error)'
+                    : 'rgba(255,255,255,0.1)';
                 }}
               />
             </div>
@@ -212,7 +239,10 @@ export const PhoneEntry: React.FC = () => {
 
           {/* Name field (slides in for new users) */}
           {showNameField && (
-            <div className="name-slide-enter" style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
+            <div
+              className="name-slide-enter"
+              style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}
+            >
               <label
                 htmlFor="name-input"
                 style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-primary)' }}
@@ -266,9 +296,8 @@ export const PhoneEntry: React.FC = () => {
               minHeight: '56px',
               width: '100%',
               borderRadius: '0.75rem',
-              background: isValidPhone && !isLoading
-                ? 'var(--accent-primary)'
-                : 'rgba(255,255,255,0.08)',
+              background:
+                isValidPhone && !isLoading ? 'var(--accent-primary)' : 'rgba(255,255,255,0.08)',
               color: isValidPhone && !isLoading ? '#000' : 'var(--text-secondary)',
               fontWeight: 700,
               fontSize: '1rem',
@@ -285,7 +314,11 @@ export const PhoneEntry: React.FC = () => {
           >
             {isLoading ? (
               <>
-                <Loader2 size={20} style={{ animation: 'spin 1s linear infinite' }} aria-label="Loading" />
+                <Loader2
+                  size={20}
+                  style={{ animation: 'spin 1s linear infinite' }}
+                  aria-label="Loading"
+                />
                 Checking...
               </>
             ) : (
@@ -316,7 +349,14 @@ export const PhoneEntry: React.FC = () => {
                 }}
                 aria-label={`Fill ${demo.name}'s phone number for ${demo.label} demo`}
               >
-                <div style={{ fontWeight: 700, fontSize: '0.65rem', textTransform: 'uppercase', color: 'var(--accent-secondary)' }}>
+                <div
+                  style={{
+                    fontWeight: 700,
+                    fontSize: '0.65rem',
+                    textTransform: 'uppercase',
+                    color: 'var(--accent-secondary)',
+                  }}
+                >
                   {demo.label}
                 </div>
                 <div style={{ fontSize: '0.65rem', marginTop: '2px' }}>{demo.name}</div>

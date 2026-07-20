@@ -20,7 +20,9 @@ const defaultSettings: AccessibilitySettings = {
   highContrast: false,
   largeText: false,
   screenReaderMode: false,
-};
+  theme: 'dark',
+  dyslexicFont: false,
+} as AccessibilitySettings & { theme?: string; dyslexicFont?: boolean };
 
 export const useAccessibilityStore = create<AccessibilityState>()((set, get) => ({
   settings: {
@@ -50,9 +52,23 @@ export const useAccessibilityStore = create<AccessibilityState>()((set, get) => 
   applyBodyClasses: () => {
     if (typeof document === 'undefined') return;
     const { settings } = get();
+    const extendedSettings = settings as any;
+    const html = document.documentElement;
     const body = document.body;
-    body.classList.toggle('large-text', !!settings.largeText);
+
+    // HTML root font scaling (affects all tailwind rem units)
+    html.classList.toggle('large-text', !!settings.largeText);
+
+    // Body specific classes
     body.classList.toggle('high-contrast', !!settings.highContrast);
+    body.classList.toggle('font-dyslexic', !!extendedSettings.dyslexicFont);
+
+    // Apply data-theme to HTML tag
+    if (settings.highContrast) {
+      document.documentElement.setAttribute('data-theme', 'high-contrast');
+    } else {
+      document.documentElement.setAttribute('data-theme', extendedSettings.theme || 'dark');
+    }
   },
 
   updateSettings: async (partial: Partial<AccessibilitySettings>) => {

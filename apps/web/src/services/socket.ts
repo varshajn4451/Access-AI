@@ -1,7 +1,11 @@
 import { io, Socket } from 'socket.io-client';
 
 let baseWsUrl = (import.meta as any).env.VITE_WS_URL || 'ws://localhost:3001';
-if (typeof window !== 'undefined' && window.location.hostname && window.location.hostname !== 'localhost') {
+if (
+  typeof window !== 'undefined' &&
+  window.location.hostname &&
+  window.location.hostname !== 'localhost'
+) {
   baseWsUrl = baseWsUrl.replace('localhost', window.location.hostname);
 }
 

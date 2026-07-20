@@ -6,7 +6,8 @@ import { MessageInput } from './MessageInput';
 import { ConversationHistory } from './ConversationHistory';
 
 export const ChatWindow: React.FC = () => {
-  const { activeConversationId, messages, sendMessage, isLoading, fetchConversations } = useChatStore();
+  const { activeConversationId, messages, sendMessage, isLoading, fetchConversations } =
+    useChatStore();
   const { engine, isBlind, settings, isDeaf } = useAccessibility();
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -97,11 +98,22 @@ export const ChatWindow: React.FC = () => {
                   aria-label="AccessAI is thinking..."
                 >
                   <div className="flex gap-1 mr-1">
-                    <span className="h-2.5 w-2.5 bg-accent-secondary rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                    <span className="h-2.5 w-2.5 bg-accent-secondary rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                    <span className="h-2.5 w-2.5 bg-accent-secondary rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                    <span
+                      className="h-2.5 w-2.5 bg-accent-secondary rounded-full animate-bounce"
+                      style={{ animationDelay: '0ms' }}
+                    />
+                    <span
+                      className="h-2.5 w-2.5 bg-accent-secondary rounded-full animate-bounce"
+                      style={{ animationDelay: '150ms' }}
+                    />
+                    <span
+                      className="h-2.5 w-2.5 bg-accent-secondary rounded-full animate-bounce"
+                      style={{ animationDelay: '300ms' }}
+                    />
                   </div>
-                  <span className="text-sm font-semibold">AccessAI is thinking...</span>
+                  <span className="text-sm font-semibold flex items-center gap-1">
+                    <span>🤖</span> AccessAI is thinking...
+                  </span>
                 </div>
               )}
               {/* Anchor element for scrolling */}

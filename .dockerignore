@@ -1,0 +1,43 @@
+# Git
+.git
+.gitignore
+.github
+
+# Dependencies (re-installed inside Docker)
+node_modules
+**/node_modules
+
+# Build outputs
+**/dist
+**/.next
+
+# Local SQLite databases
+**/*.db
+**/*.db-journal
+**/*.db-shm
+**/*.db-wal
+
+# Environment files (secrets must be injected via env vars / docker-compose)
+.env
+.env.*
+!.env.example
+
+# Test & coverage
+**/coverage
+**/__tests__
+**/*.test.ts
+**/*.spec.ts
+
+# Editor / OS
+.DS_Store
+*.swp
+.vscode
+.idea
+
+# Logs
+*.log
+logs/
+
+# Docker files themselves (not needed in context layers)
+**/Dockerfile*
+docker-compose*.yml

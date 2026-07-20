@@ -1,0 +1,86 @@
+
+# ──────────────────────────────────────────────────────────────────────────────
+# AccessAI – Docker Compose
+#
+# ✅  Port assignments (verified free — uncommon ports to avoid ALL conflicts):
+#   HOST 7701  →  container 3001  (api / Express)
+#   HOST 7702  →  container 80    (web / Nginx)
+#
+# Ports 3000, 3001, 4000, 5000, 5432, 5433, 6379, 7000, 8080, 8081 are
+# already in use on the host (OrbStack, node, ControlCenter, macOS).
+#
+# Usage:
+#   docker compose up --build           # first run / rebuild
+#   docker compose up -d                # detached (background)
+#   docker compose logs -f api          # stream API logs
+#   docker compose down                 # stop everything
+#
+# Access:
+#   API →  http://localhost:7701
+#   Web →  http://localhost:7702
+# ──────────────────────────────────────────────────────────────────────────────
+
+services:
+  # ── API (Express + Prisma + SQLite) ─────────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    image: accessai-api:latest
+    container_name: accessai-api
+    restart: unless-stopped
+    ports:
+      - "7701:3001"     # host:7701 → container:3001  (uncommon, verified free)
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      DATABASE_URL: "file:/data/prod.db"
+      JWT_SECRET: ${JWT_SECRET:-change-this-secret-in-production}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-placeholder}
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-placeholder}
+      FIREBASE_PRIVATE_KEY: ${FIREBASE_PRIVATE_KEY:-placeholder}
+      FIREBASE_CLIENT_EMAIL: ${FIREBASE_CLIENT_EMAIL:-placeholder}
+      GOOGLE_CALENDAR_CLIENT_ID: ${GOOGLE_CALENDAR_CLIENT_ID:-placeholder}
+      GOOGLE_CALENDAR_CLIENT_SECRET: ${GOOGLE_CALENDAR_CLIENT_SECRET:-placeholder}
+    volumes:
+      - sqlite_data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3001/health', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    networks:
+      - accessai-network
+
+  # ── Web (React/Vite → Nginx) ─────────────────────────────────────────────
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        # Vite bakes these URLs into the bundle at build time.
+        # Points to the HOST-accessible API port (8081).
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:7701}
+        VITE_WS_URL: ${VITE_WS_URL:-ws://localhost:7701}
+    image: accessai-web:latest
+    container_name: accessai-web
+    restart: unless-stopped
+    ports:
+      - "7702:80"       # host:7702 → container:80   (uncommon, verified free)
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - accessai-network
+
+# ── Volumes ──────────────────────────────────────────────────────────────────
+volumes:
+  sqlite_data:
+    driver: local
+
+# ── Networks ─────────────────────────────────────────────────────────────────
+networks:
+  accessai-network:
+    driver: bridge
